@@ -1,40 +1,56 @@
 #!/bin/bash
+#
+# Generate the Clojure API stubs from the upstream (vanilla) Kubernetes  OpenAPI specification.
+#
+# Usage: bin/openapi-generate [extra swagger-codegen args]
+#        K8S_VERSION=1.29.15 bin/openapi-generate
 
-set -eux
+set -euxo pipefail
 
+export K8S_VERSION="${K8S_VERSION:-1.29.15}"
 export CODEGEN_VERSION=2.2.1
-export K8S_OPENAPI_ENDPOINT="/openapi/v2"
-export OPENAPI_DIFINITION="/tmp/openapi.json"
-export GENERATED_DIRECTORY="/tmp/openapi-generated"
-export TO_PATCH="${GENERATED_DIRECTORY}/src"
+export K8S_OPENAPI_URL="https://raw.githubusercontent.com/kubernetes/kubernetes/v${K8S_VERSION}/api/openapi-spec/swagger.json"
+export CODEGEN_URL="https://repo1.maven.org/maven2/io/swagger/swagger-codegen-cli/${CODEGEN_VERSION}/swagger-codegen-cli-${CODEGEN_VERSION}.jar"
+
+WORK_DIRECTORY="$(mktemp -d)"
+trap 'rm -rf "${WORK_DIRECTORY}"' EXIT
+
+OPENAPI_DEFINITION="${WORK_DIRECTORY}/openapi.json"
+GENERATED_DIRECTORY="${WORK_DIRECTORY}/openapi-generated"
 
 ##########################################
 # Prepare Tools
 ##########################################
 
 cd "$(dirname "$0")"
-rm -rf ${GENERATED_DIRECTORY}
 
 if ! [ -f swagger-codegen-cli.jar ]; then
-    wget -q https://oss.sonatype.org/content/repositories/releases/io/swagger/swagger-codegen-cli/${CODEGEN_VERSION}/swagger-codegen-cli-${CODEGEN_VERSION}.jar -O swagger-codegen-cli.jar
+    curl -sfL "${CODEGEN_URL}" -o swagger-codegen-cli.jar
 fi
 
 ##########################################
-# Export OpenAPI definition
+# Fetch upstream OpenAPI definition
 ##########################################
 
-kubectl get --raw="${K8S_OPENAPI_ENDPOINT}" | jq > ${OPENAPI_DIFINITION}
+curl -sfL "${K8S_OPENAPI_URL}" -o "${OPENAPI_DEFINITION}"
 
 java -jar swagger-codegen-cli.jar \
      generate \
-     -i ${OPENAPI_DIFINITION} \
+     -i "${OPENAPI_DEFINITION}" \
      -l clojure \
-     -o ${GENERATED_DIRECTORY} \
-     -c clojure-config.json $@
+     -o "${GENERATED_DIRECTORY}" \
+     -c clojure-config.json "$@"
 
 ##########################################
-# Merge directories
+# Replace stubs
 ##########################################
 
+# Drop every previous stub so that removed API groups/versions
+# (or stubs generated from a non-vanilla spec) do not linger.
+#
+# Only the API namespaces are replaced: src/kubernetes/core.clj
+# carries hand-made patches (JSON default MIME, insecure TLS,
+# ex-info error wrapping) and must be kept as is.
 cd ..
-rsync -avP ${TO_PATCH}/ src/
+rm -f src/kubernetes/api/*.clj
+cp "${GENERATED_DIRECTORY}"/src/kubernetes/api/*.clj src/kubernetes/api/

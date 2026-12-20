@@ -46,7 +46,7 @@
 
     (testing "The job should be created"
       (let [submitted-job (-> (k/submit-job *client* job-spec)
-                              (clean-response :controller-uid :managedFields :fieldsV1
+                              (clean-response :controller-uid :batch.kubernetes.io/controller-uid :managedFields :fieldsV1
                                               :namespace)
                               (update :metadata dissoc :annotations))]
         (is (= {:kind "Job"
@@ -61,7 +61,8 @@
                  :backoffLimit 6
                  :selector {:matchLabels {}}
                  :template
-                 {:metadata {:labels {:job-name "test-job"}}
+                 {:metadata {:labels {:job-name "test-job"
+                                      :batch.kubernetes.io/job-name "test-job"}}
                   :spec
                   {:containers
                    [{:name "alpine"
@@ -78,7 +79,9 @@
                    :securityContext {}
                    :schedulerName "default-scheduler"}}
                  :completionMode "NonIndexed"
-                 :suspend false}
+                 :suspend false
+                 :podReplacementPolicy "TerminatingOrFailed"
+                 :manualSelector false}
                 :status {}}
                submitted-job))
         (is (wait-for (running? (k/get-job *client* "test-job"))))))
@@ -103,7 +106,7 @@
 
     (testing "The job should be deleted"
       (let [deleted-job (-> (k/delete-job *client* "test-job")
-                            (clean-response :controller-uid :startTime :completionTime :namespace
+                            (clean-response :controller-uid :batch.kubernetes.io/controller-uid :startTime :completionTime :namespace
                                             :lastProbeTime :lastTransitionTime :managedFields)
                             (update :metadata dissoc :annotations)
                             (dissoc :status))]
@@ -121,7 +124,8 @@
                  :backoffLimit 6
                  :selector {:matchLabels {}}
                  :template
-                 {:metadata {:labels {:job-name "test-job"}}
+                 {:metadata {:labels {:job-name "test-job"
+                                      :batch.kubernetes.io/job-name "test-job"}}
                   :spec
                   {:containers
                    [{:name "alpine"
@@ -138,6 +142,8 @@
                    :securityContext {}
                    :schedulerName "default-scheduler"}}
                  :completionMode "NonIndexed"
-                 :suspend false}} deleted-job))
+                 :suspend false
+                 :podReplacementPolicy "TerminatingOrFailed"
+                 :manualSelector false}} deleted-job))
         (is (wait-for (nil? (k/get-job *client* "test-job"))))
         (is (= [] (k/list-pods *client*)))))))

@@ -3,7 +3,7 @@
 # Generate the Clojure API stubs from the upstream (vanilla) Kubernetes  OpenAPI specification.
 #
 # Usage: bin/openapi-generate [extra swagger-codegen args]
-#        K8S_VERSION=1.29.15 bin/openapi-generate
+#        K8S_VERSION=1.30.14 bin/openapi-generate
 
 set -euxo pipefail
 

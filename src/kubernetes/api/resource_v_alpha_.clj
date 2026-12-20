@@ -46,6 +46,28 @@
   ([namespace body optional-params]
    (:data (create-resource-v1alpha2-namespaced-resource-claim-with-http-info namespace body optional-params))))
 
+(defn create-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info
+  "
+  create ResourceClaimParameters"
+  ([namespace body ] (create-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info namespace body nil))
+  ([namespace body {:keys [pretty dry-run field-manager field-validation ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclaimparameters" :post
+             {:path-params   {"namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty "dryRun" dry-run "fieldManager" field-manager "fieldValidation" field-validation }
+              :form-params   {}
+              :body-param    body
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn create-resource-v1alpha2-namespaced-resource-claim-parameters
+  "
+  create ResourceClaimParameters"
+  ([namespace body ] (create-resource-v1alpha2-namespaced-resource-claim-parameters namespace body nil))
+  ([namespace body optional-params]
+   (:data (create-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info namespace body optional-params))))
+
 (defn create-resource-v1alpha2-namespaced-resource-claim-template-with-http-info
   "
   create a ResourceClaimTemplate"
@@ -68,6 +90,28 @@
   ([namespace body optional-params]
    (:data (create-resource-v1alpha2-namespaced-resource-claim-template-with-http-info namespace body optional-params))))
 
+(defn create-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info
+  "
+  create ResourceClassParameters"
+  ([namespace body ] (create-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info namespace body nil))
+  ([namespace body {:keys [pretty dry-run field-manager field-validation ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclassparameters" :post
+             {:path-params   {"namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty "dryRun" dry-run "fieldManager" field-manager "fieldValidation" field-validation }
+              :form-params   {}
+              :body-param    body
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn create-resource-v1alpha2-namespaced-resource-class-parameters
+  "
+  create ResourceClassParameters"
+  ([namespace body ] (create-resource-v1alpha2-namespaced-resource-class-parameters namespace body nil))
+  ([namespace body optional-params]
+   (:data (create-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info namespace body optional-params))))
+
 (defn create-resource-v1alpha2-resource-class-with-http-info
   "
   create a ResourceClass"
@@ -89,6 +133,28 @@
   ([body ] (create-resource-v1alpha2-resource-class body nil))
   ([body optional-params]
    (:data (create-resource-v1alpha2-resource-class-with-http-info body optional-params))))
+
+(defn create-resource-v1alpha2-resource-slice-with-http-info
+  "
+  create a ResourceSlice"
+  ([body ] (create-resource-v1alpha2-resource-slice-with-http-info body nil))
+  ([body {:keys [pretty dry-run field-manager field-validation ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/resourceslices" :post
+             {:path-params   {}
+              :header-params {}
+              :query-params  {"pretty" pretty "dryRun" dry-run "fieldManager" field-manager "fieldValidation" field-validation }
+              :form-params   {}
+              :body-param    body
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn create-resource-v1alpha2-resource-slice
+  "
+  create a ResourceSlice"
+  ([body ] (create-resource-v1alpha2-resource-slice body nil))
+  ([body optional-params]
+   (:data (create-resource-v1alpha2-resource-slice-with-http-info body optional-params))))
 
 (defn delete-resource-v1alpha2-collection-namespaced-pod-scheduling-context-with-http-info
   "
@@ -134,6 +200,28 @@
   ([namespace optional-params]
    (:data (delete-resource-v1alpha2-collection-namespaced-resource-claim-with-http-info namespace optional-params))))
 
+(defn delete-resource-v1alpha2-collection-namespaced-resource-claim-parameters-with-http-info
+  "
+  delete collection of ResourceClaimParameters"
+  ([namespace ] (delete-resource-v1alpha2-collection-namespaced-resource-claim-parameters-with-http-info namespace nil))
+  ([namespace {:keys [pretty body continue dry-run field-selector grace-period-seconds label-selector limit orphan-dependents propagation-policy resource-version resource-version-match send-initial-events timeout-seconds ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclaimparameters" :delete
+             {:path-params   {"namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty "continue" continue "dryRun" dry-run "fieldSelector" field-selector "gracePeriodSeconds" grace-period-seconds "labelSelector" label-selector "limit" limit "orphanDependents" orphan-dependents "propagationPolicy" propagation-policy "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds }
+              :form-params   {}
+              :body-param    body
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn delete-resource-v1alpha2-collection-namespaced-resource-claim-parameters
+  "
+  delete collection of ResourceClaimParameters"
+  ([namespace ] (delete-resource-v1alpha2-collection-namespaced-resource-claim-parameters namespace nil))
+  ([namespace optional-params]
+   (:data (delete-resource-v1alpha2-collection-namespaced-resource-claim-parameters-with-http-info namespace optional-params))))
+
 (defn delete-resource-v1alpha2-collection-namespaced-resource-claim-template-with-http-info
   "
   delete collection of ResourceClaimTemplate"
@@ -156,6 +244,28 @@
   ([namespace optional-params]
    (:data (delete-resource-v1alpha2-collection-namespaced-resource-claim-template-with-http-info namespace optional-params))))
 
+(defn delete-resource-v1alpha2-collection-namespaced-resource-class-parameters-with-http-info
+  "
+  delete collection of ResourceClassParameters"
+  ([namespace ] (delete-resource-v1alpha2-collection-namespaced-resource-class-parameters-with-http-info namespace nil))
+  ([namespace {:keys [pretty body continue dry-run field-selector grace-period-seconds label-selector limit orphan-dependents propagation-policy resource-version resource-version-match send-initial-events timeout-seconds ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclassparameters" :delete
+             {:path-params   {"namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty "continue" continue "dryRun" dry-run "fieldSelector" field-selector "gracePeriodSeconds" grace-period-seconds "labelSelector" label-selector "limit" limit "orphanDependents" orphan-dependents "propagationPolicy" propagation-policy "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds }
+              :form-params   {}
+              :body-param    body
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn delete-resource-v1alpha2-collection-namespaced-resource-class-parameters
+  "
+  delete collection of ResourceClassParameters"
+  ([namespace ] (delete-resource-v1alpha2-collection-namespaced-resource-class-parameters namespace nil))
+  ([namespace optional-params]
+   (:data (delete-resource-v1alpha2-collection-namespaced-resource-class-parameters-with-http-info namespace optional-params))))
+
 (defn delete-resource-v1alpha2-collection-resource-class-with-http-info
   "
   delete collection of ResourceClass"
@@ -177,6 +287,28 @@
   ([] (delete-resource-v1alpha2-collection-resource-class nil))
   ([optional-params]
    (:data (delete-resource-v1alpha2-collection-resource-class-with-http-info optional-params))))
+
+(defn delete-resource-v1alpha2-collection-resource-slice-with-http-info
+  "
+  delete collection of ResourceSlice"
+  ([] (delete-resource-v1alpha2-collection-resource-slice-with-http-info nil))
+  ([{:keys [pretty body continue dry-run field-selector grace-period-seconds label-selector limit orphan-dependents propagation-policy resource-version resource-version-match send-initial-events timeout-seconds ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/resourceslices" :delete
+             {:path-params   {}
+              :header-params {}
+              :query-params  {"pretty" pretty "continue" continue "dryRun" dry-run "fieldSelector" field-selector "gracePeriodSeconds" grace-period-seconds "labelSelector" label-selector "limit" limit "orphanDependents" orphan-dependents "propagationPolicy" propagation-policy "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds }
+              :form-params   {}
+              :body-param    body
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn delete-resource-v1alpha2-collection-resource-slice
+  "
+  delete collection of ResourceSlice"
+  ([] (delete-resource-v1alpha2-collection-resource-slice nil))
+  ([optional-params]
+   (:data (delete-resource-v1alpha2-collection-resource-slice-with-http-info optional-params))))
 
 (defn delete-resource-v1alpha2-namespaced-pod-scheduling-context-with-http-info
   "
@@ -222,6 +354,28 @@
   ([name namespace optional-params]
    (:data (delete-resource-v1alpha2-namespaced-resource-claim-with-http-info name namespace optional-params))))
 
+(defn delete-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info
+  "
+  delete ResourceClaimParameters"
+  ([name namespace ] (delete-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info name namespace nil))
+  ([name namespace {:keys [pretty body dry-run grace-period-seconds orphan-dependents propagation-policy ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclaimparameters/{name}" :delete
+             {:path-params   {"name" name "namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty "dryRun" dry-run "gracePeriodSeconds" grace-period-seconds "orphanDependents" orphan-dependents "propagationPolicy" propagation-policy }
+              :form-params   {}
+              :body-param    body
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn delete-resource-v1alpha2-namespaced-resource-claim-parameters
+  "
+  delete ResourceClaimParameters"
+  ([name namespace ] (delete-resource-v1alpha2-namespaced-resource-claim-parameters name namespace nil))
+  ([name namespace optional-params]
+   (:data (delete-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info name namespace optional-params))))
+
 (defn delete-resource-v1alpha2-namespaced-resource-claim-template-with-http-info
   "
   delete a ResourceClaimTemplate"
@@ -244,6 +398,28 @@
   ([name namespace optional-params]
    (:data (delete-resource-v1alpha2-namespaced-resource-claim-template-with-http-info name namespace optional-params))))
 
+(defn delete-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info
+  "
+  delete ResourceClassParameters"
+  ([name namespace ] (delete-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info name namespace nil))
+  ([name namespace {:keys [pretty body dry-run grace-period-seconds orphan-dependents propagation-policy ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclassparameters/{name}" :delete
+             {:path-params   {"name" name "namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty "dryRun" dry-run "gracePeriodSeconds" grace-period-seconds "orphanDependents" orphan-dependents "propagationPolicy" propagation-policy }
+              :form-params   {}
+              :body-param    body
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn delete-resource-v1alpha2-namespaced-resource-class-parameters
+  "
+  delete ResourceClassParameters"
+  ([name namespace ] (delete-resource-v1alpha2-namespaced-resource-class-parameters name namespace nil))
+  ([name namespace optional-params]
+   (:data (delete-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info name namespace optional-params))))
+
 (defn delete-resource-v1alpha2-resource-class-with-http-info
   "
   delete a ResourceClass"
@@ -265,6 +441,28 @@
   ([name ] (delete-resource-v1alpha2-resource-class name nil))
   ([name optional-params]
    (:data (delete-resource-v1alpha2-resource-class-with-http-info name optional-params))))
+
+(defn delete-resource-v1alpha2-resource-slice-with-http-info
+  "
+  delete a ResourceSlice"
+  ([name ] (delete-resource-v1alpha2-resource-slice-with-http-info name nil))
+  ([name {:keys [pretty body dry-run grace-period-seconds orphan-dependents propagation-policy ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/resourceslices/{name}" :delete
+             {:path-params   {"name" name }
+              :header-params {}
+              :query-params  {"pretty" pretty "dryRun" dry-run "gracePeriodSeconds" grace-period-seconds "orphanDependents" orphan-dependents "propagationPolicy" propagation-policy }
+              :form-params   {}
+              :body-param    body
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn delete-resource-v1alpha2-resource-slice
+  "
+  delete a ResourceSlice"
+  ([name ] (delete-resource-v1alpha2-resource-slice name nil))
+  ([name optional-params]
+   (:data (delete-resource-v1alpha2-resource-slice-with-http-info name optional-params))))
 
 (defn get-resource-v1alpha2-api-resources-with-http-info
   "
@@ -327,6 +525,27 @@
   ([namespace optional-params]
    (:data (list-resource-v1alpha2-namespaced-resource-claim-with-http-info namespace optional-params))))
 
+(defn list-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info
+  "
+  list or watch objects of kind ResourceClaimParameters"
+  ([namespace ] (list-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info namespace nil))
+  ([namespace {:keys [pretty allow-watch-bookmarks continue field-selector label-selector limit resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclaimparameters" :get
+             {:path-params   {"namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty "allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn list-resource-v1alpha2-namespaced-resource-claim-parameters
+  "
+  list or watch objects of kind ResourceClaimParameters"
+  ([namespace ] (list-resource-v1alpha2-namespaced-resource-claim-parameters namespace nil))
+  ([namespace optional-params]
+   (:data (list-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info namespace optional-params))))
+
 (defn list-resource-v1alpha2-namespaced-resource-claim-template-with-http-info
   "
   list or watch objects of kind ResourceClaimTemplate"
@@ -347,6 +566,27 @@
   ([namespace ] (list-resource-v1alpha2-namespaced-resource-claim-template namespace nil))
   ([namespace optional-params]
    (:data (list-resource-v1alpha2-namespaced-resource-claim-template-with-http-info namespace optional-params))))
+
+(defn list-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info
+  "
+  list or watch objects of kind ResourceClassParameters"
+  ([namespace ] (list-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info namespace nil))
+  ([namespace {:keys [pretty allow-watch-bookmarks continue field-selector label-selector limit resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclassparameters" :get
+             {:path-params   {"namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty "allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn list-resource-v1alpha2-namespaced-resource-class-parameters
+  "
+  list or watch objects of kind ResourceClassParameters"
+  ([namespace ] (list-resource-v1alpha2-namespaced-resource-class-parameters namespace nil))
+  ([namespace optional-params]
+   (:data (list-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info namespace optional-params))))
 
 (defn list-resource-v1alpha2-pod-scheduling-context-for-all-namespaces-with-http-info
   "
@@ -390,6 +630,27 @@
   ([optional-params]
    (:data (list-resource-v1alpha2-resource-claim-for-all-namespaces-with-http-info optional-params))))
 
+(defn list-resource-v1alpha2-resource-claim-parameters-for-all-namespaces-with-http-info
+  "
+  list or watch objects of kind ResourceClaimParameters"
+  ([] (list-resource-v1alpha2-resource-claim-parameters-for-all-namespaces-with-http-info nil))
+  ([{:keys [allow-watch-bookmarks continue field-selector label-selector limit pretty resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/resourceclaimparameters" :get
+             {:path-params   {}
+              :header-params {}
+              :query-params  {"allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "pretty" pretty "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn list-resource-v1alpha2-resource-claim-parameters-for-all-namespaces
+  "
+  list or watch objects of kind ResourceClaimParameters"
+  ([] (list-resource-v1alpha2-resource-claim-parameters-for-all-namespaces nil))
+  ([optional-params]
+   (:data (list-resource-v1alpha2-resource-claim-parameters-for-all-namespaces-with-http-info optional-params))))
+
 (defn list-resource-v1alpha2-resource-claim-template-for-all-namespaces-with-http-info
   "
   list or watch objects of kind ResourceClaimTemplate"
@@ -431,6 +692,48 @@
   ([] (list-resource-v1alpha2-resource-class nil))
   ([optional-params]
    (:data (list-resource-v1alpha2-resource-class-with-http-info optional-params))))
+
+(defn list-resource-v1alpha2-resource-class-parameters-for-all-namespaces-with-http-info
+  "
+  list or watch objects of kind ResourceClassParameters"
+  ([] (list-resource-v1alpha2-resource-class-parameters-for-all-namespaces-with-http-info nil))
+  ([{:keys [allow-watch-bookmarks continue field-selector label-selector limit pretty resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/resourceclassparameters" :get
+             {:path-params   {}
+              :header-params {}
+              :query-params  {"allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "pretty" pretty "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn list-resource-v1alpha2-resource-class-parameters-for-all-namespaces
+  "
+  list or watch objects of kind ResourceClassParameters"
+  ([] (list-resource-v1alpha2-resource-class-parameters-for-all-namespaces nil))
+  ([optional-params]
+   (:data (list-resource-v1alpha2-resource-class-parameters-for-all-namespaces-with-http-info optional-params))))
+
+(defn list-resource-v1alpha2-resource-slice-with-http-info
+  "
+  list or watch objects of kind ResourceSlice"
+  ([] (list-resource-v1alpha2-resource-slice-with-http-info nil))
+  ([{:keys [pretty allow-watch-bookmarks continue field-selector label-selector limit resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/resourceslices" :get
+             {:path-params   {}
+              :header-params {}
+              :query-params  {"pretty" pretty "allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn list-resource-v1alpha2-resource-slice
+  "
+  list or watch objects of kind ResourceSlice"
+  ([] (list-resource-v1alpha2-resource-slice nil))
+  ([optional-params]
+   (:data (list-resource-v1alpha2-resource-slice-with-http-info optional-params))))
 
 (defn patch-resource-v1alpha2-namespaced-pod-scheduling-context-with-http-info
   "
@@ -498,6 +801,28 @@
   ([name namespace body optional-params]
    (:data (patch-resource-v1alpha2-namespaced-resource-claim-with-http-info name namespace body optional-params))))
 
+(defn patch-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info
+  "
+  partially update the specified ResourceClaimParameters"
+  ([name namespace body ] (patch-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info name namespace body nil))
+  ([name namespace body {:keys [pretty dry-run field-manager field-validation force ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclaimparameters/{name}" :patch
+             {:path-params   {"name" name "namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty "dryRun" dry-run "fieldManager" field-manager "fieldValidation" field-validation "force" force }
+              :form-params   {}
+              :body-param    body
+              :content-types ["application/json-patch+json" "application/merge-patch+json" "application/strategic-merge-patch+json" "application/apply-patch+yaml"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn patch-resource-v1alpha2-namespaced-resource-claim-parameters
+  "
+  partially update the specified ResourceClaimParameters"
+  ([name namespace body ] (patch-resource-v1alpha2-namespaced-resource-claim-parameters name namespace body nil))
+  ([name namespace body optional-params]
+   (:data (patch-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info name namespace body optional-params))))
+
 (defn patch-resource-v1alpha2-namespaced-resource-claim-status-with-http-info
   "
   partially update status of the specified ResourceClaim"
@@ -542,6 +867,28 @@
   ([name namespace body optional-params]
    (:data (patch-resource-v1alpha2-namespaced-resource-claim-template-with-http-info name namespace body optional-params))))
 
+(defn patch-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info
+  "
+  partially update the specified ResourceClassParameters"
+  ([name namespace body ] (patch-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info name namespace body nil))
+  ([name namespace body {:keys [pretty dry-run field-manager field-validation force ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclassparameters/{name}" :patch
+             {:path-params   {"name" name "namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty "dryRun" dry-run "fieldManager" field-manager "fieldValidation" field-validation "force" force }
+              :form-params   {}
+              :body-param    body
+              :content-types ["application/json-patch+json" "application/merge-patch+json" "application/strategic-merge-patch+json" "application/apply-patch+yaml"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn patch-resource-v1alpha2-namespaced-resource-class-parameters
+  "
+  partially update the specified ResourceClassParameters"
+  ([name namespace body ] (patch-resource-v1alpha2-namespaced-resource-class-parameters name namespace body nil))
+  ([name namespace body optional-params]
+   (:data (patch-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info name namespace body optional-params))))
+
 (defn patch-resource-v1alpha2-resource-class-with-http-info
   "
   partially update the specified ResourceClass"
@@ -563,6 +910,28 @@
   ([name body ] (patch-resource-v1alpha2-resource-class name body nil))
   ([name body optional-params]
    (:data (patch-resource-v1alpha2-resource-class-with-http-info name body optional-params))))
+
+(defn patch-resource-v1alpha2-resource-slice-with-http-info
+  "
+  partially update the specified ResourceSlice"
+  ([name body ] (patch-resource-v1alpha2-resource-slice-with-http-info name body nil))
+  ([name body {:keys [pretty dry-run field-manager field-validation force ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/resourceslices/{name}" :patch
+             {:path-params   {"name" name }
+              :header-params {}
+              :query-params  {"pretty" pretty "dryRun" dry-run "fieldManager" field-manager "fieldValidation" field-validation "force" force }
+              :form-params   {}
+              :body-param    body
+              :content-types ["application/json-patch+json" "application/merge-patch+json" "application/strategic-merge-patch+json" "application/apply-patch+yaml"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn patch-resource-v1alpha2-resource-slice
+  "
+  partially update the specified ResourceSlice"
+  ([name body ] (patch-resource-v1alpha2-resource-slice name body nil))
+  ([name body optional-params]
+   (:data (patch-resource-v1alpha2-resource-slice-with-http-info name body optional-params))))
 
 (defn read-resource-v1alpha2-namespaced-pod-scheduling-context-with-http-info
   "
@@ -627,6 +996,27 @@
   ([name namespace optional-params]
    (:data (read-resource-v1alpha2-namespaced-resource-claim-with-http-info name namespace optional-params))))
 
+(defn read-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info
+  "
+  read the specified ResourceClaimParameters"
+  ([name namespace ] (read-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info name namespace nil))
+  ([name namespace {:keys [pretty ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclaimparameters/{name}" :get
+             {:path-params   {"name" name "namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn read-resource-v1alpha2-namespaced-resource-claim-parameters
+  "
+  read the specified ResourceClaimParameters"
+  ([name namespace ] (read-resource-v1alpha2-namespaced-resource-claim-parameters name namespace nil))
+  ([name namespace optional-params]
+   (:data (read-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info name namespace optional-params))))
+
 (defn read-resource-v1alpha2-namespaced-resource-claim-status-with-http-info
   "
   read status of the specified ResourceClaim"
@@ -669,6 +1059,27 @@
   ([name namespace optional-params]
    (:data (read-resource-v1alpha2-namespaced-resource-claim-template-with-http-info name namespace optional-params))))
 
+(defn read-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info
+  "
+  read the specified ResourceClassParameters"
+  ([name namespace ] (read-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info name namespace nil))
+  ([name namespace {:keys [pretty ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclassparameters/{name}" :get
+             {:path-params   {"name" name "namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn read-resource-v1alpha2-namespaced-resource-class-parameters
+  "
+  read the specified ResourceClassParameters"
+  ([name namespace ] (read-resource-v1alpha2-namespaced-resource-class-parameters name namespace nil))
+  ([name namespace optional-params]
+   (:data (read-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info name namespace optional-params))))
+
 (defn read-resource-v1alpha2-resource-class-with-http-info
   "
   read the specified ResourceClass"
@@ -689,6 +1100,27 @@
   ([name ] (read-resource-v1alpha2-resource-class name nil))
   ([name optional-params]
    (:data (read-resource-v1alpha2-resource-class-with-http-info name optional-params))))
+
+(defn read-resource-v1alpha2-resource-slice-with-http-info
+  "
+  read the specified ResourceSlice"
+  ([name ] (read-resource-v1alpha2-resource-slice-with-http-info name nil))
+  ([name {:keys [pretty ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/resourceslices/{name}" :get
+             {:path-params   {"name" name }
+              :header-params {}
+              :query-params  {"pretty" pretty }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn read-resource-v1alpha2-resource-slice
+  "
+  read the specified ResourceSlice"
+  ([name ] (read-resource-v1alpha2-resource-slice name nil))
+  ([name optional-params]
+   (:data (read-resource-v1alpha2-resource-slice-with-http-info name optional-params))))
 
 (defn replace-resource-v1alpha2-namespaced-pod-scheduling-context-with-http-info
   "
@@ -756,6 +1188,28 @@
   ([name namespace body optional-params]
    (:data (replace-resource-v1alpha2-namespaced-resource-claim-with-http-info name namespace body optional-params))))
 
+(defn replace-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info
+  "
+  replace the specified ResourceClaimParameters"
+  ([name namespace body ] (replace-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info name namespace body nil))
+  ([name namespace body {:keys [pretty dry-run field-manager field-validation ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclaimparameters/{name}" :put
+             {:path-params   {"name" name "namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty "dryRun" dry-run "fieldManager" field-manager "fieldValidation" field-validation }
+              :form-params   {}
+              :body-param    body
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn replace-resource-v1alpha2-namespaced-resource-claim-parameters
+  "
+  replace the specified ResourceClaimParameters"
+  ([name namespace body ] (replace-resource-v1alpha2-namespaced-resource-claim-parameters name namespace body nil))
+  ([name namespace body optional-params]
+   (:data (replace-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info name namespace body optional-params))))
+
 (defn replace-resource-v1alpha2-namespaced-resource-claim-status-with-http-info
   "
   replace status of the specified ResourceClaim"
@@ -800,6 +1254,28 @@
   ([name namespace body optional-params]
    (:data (replace-resource-v1alpha2-namespaced-resource-claim-template-with-http-info name namespace body optional-params))))
 
+(defn replace-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info
+  "
+  replace the specified ResourceClassParameters"
+  ([name namespace body ] (replace-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info name namespace body nil))
+  ([name namespace body {:keys [pretty dry-run field-manager field-validation ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/namespaces/{namespace}/resourceclassparameters/{name}" :put
+             {:path-params   {"name" name "namespace" namespace }
+              :header-params {}
+              :query-params  {"pretty" pretty "dryRun" dry-run "fieldManager" field-manager "fieldValidation" field-validation }
+              :form-params   {}
+              :body-param    body
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn replace-resource-v1alpha2-namespaced-resource-class-parameters
+  "
+  replace the specified ResourceClassParameters"
+  ([name namespace body ] (replace-resource-v1alpha2-namespaced-resource-class-parameters name namespace body nil))
+  ([name namespace body optional-params]
+   (:data (replace-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info name namespace body optional-params))))
+
 (defn replace-resource-v1alpha2-resource-class-with-http-info
   "
   replace the specified ResourceClass"
@@ -821,6 +1297,28 @@
   ([name body ] (replace-resource-v1alpha2-resource-class name body nil))
   ([name body optional-params]
    (:data (replace-resource-v1alpha2-resource-class-with-http-info name body optional-params))))
+
+(defn replace-resource-v1alpha2-resource-slice-with-http-info
+  "
+  replace the specified ResourceSlice"
+  ([name body ] (replace-resource-v1alpha2-resource-slice-with-http-info name body nil))
+  ([name body {:keys [pretty dry-run field-manager field-validation ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/resourceslices/{name}" :put
+             {:path-params   {"name" name }
+              :header-params {}
+              :query-params  {"pretty" pretty "dryRun" dry-run "fieldManager" field-manager "fieldValidation" field-validation }
+              :form-params   {}
+              :body-param    body
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf"]
+              :auth-names    ["BearerToken"]})))
+
+(defn replace-resource-v1alpha2-resource-slice
+  "
+  replace the specified ResourceSlice"
+  ([name body ] (replace-resource-v1alpha2-resource-slice name body nil))
+  ([name body optional-params]
+   (:data (replace-resource-v1alpha2-resource-slice-with-http-info name body optional-params))))
 
 (defn watch-resource-v1alpha2-namespaced-pod-scheduling-context-with-http-info
   "
@@ -906,6 +1404,48 @@
   ([namespace optional-params]
    (:data (watch-resource-v1alpha2-namespaced-resource-claim-list-with-http-info namespace optional-params))))
 
+(defn watch-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info
+  "
+  watch changes to an object of kind ResourceClaimParameters. deprecated: use the 'watch' parameter with a list operation instead, filtered to a single item with the 'fieldSelector' parameter."
+  ([name namespace ] (watch-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info name namespace nil))
+  ([name namespace {:keys [allow-watch-bookmarks continue field-selector label-selector limit pretty resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/watch/namespaces/{namespace}/resourceclaimparameters/{name}" :get
+             {:path-params   {"name" name "namespace" namespace }
+              :header-params {}
+              :query-params  {"allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "pretty" pretty "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn watch-resource-v1alpha2-namespaced-resource-claim-parameters
+  "
+  watch changes to an object of kind ResourceClaimParameters. deprecated: use the 'watch' parameter with a list operation instead, filtered to a single item with the 'fieldSelector' parameter."
+  ([name namespace ] (watch-resource-v1alpha2-namespaced-resource-claim-parameters name namespace nil))
+  ([name namespace optional-params]
+   (:data (watch-resource-v1alpha2-namespaced-resource-claim-parameters-with-http-info name namespace optional-params))))
+
+(defn watch-resource-v1alpha2-namespaced-resource-claim-parameters-list-with-http-info
+  "
+  watch individual changes to a list of ResourceClaimParameters. deprecated: use the 'watch' parameter with a list operation instead."
+  ([namespace ] (watch-resource-v1alpha2-namespaced-resource-claim-parameters-list-with-http-info namespace nil))
+  ([namespace {:keys [allow-watch-bookmarks continue field-selector label-selector limit pretty resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/watch/namespaces/{namespace}/resourceclaimparameters" :get
+             {:path-params   {"namespace" namespace }
+              :header-params {}
+              :query-params  {"allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "pretty" pretty "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn watch-resource-v1alpha2-namespaced-resource-claim-parameters-list
+  "
+  watch individual changes to a list of ResourceClaimParameters. deprecated: use the 'watch' parameter with a list operation instead."
+  ([namespace ] (watch-resource-v1alpha2-namespaced-resource-claim-parameters-list namespace nil))
+  ([namespace optional-params]
+   (:data (watch-resource-v1alpha2-namespaced-resource-claim-parameters-list-with-http-info namespace optional-params))))
+
 (defn watch-resource-v1alpha2-namespaced-resource-claim-template-with-http-info
   "
   watch changes to an object of kind ResourceClaimTemplate. deprecated: use the 'watch' parameter with a list operation instead, filtered to a single item with the 'fieldSelector' parameter."
@@ -948,6 +1488,48 @@
   ([namespace optional-params]
    (:data (watch-resource-v1alpha2-namespaced-resource-claim-template-list-with-http-info namespace optional-params))))
 
+(defn watch-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info
+  "
+  watch changes to an object of kind ResourceClassParameters. deprecated: use the 'watch' parameter with a list operation instead, filtered to a single item with the 'fieldSelector' parameter."
+  ([name namespace ] (watch-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info name namespace nil))
+  ([name namespace {:keys [allow-watch-bookmarks continue field-selector label-selector limit pretty resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/watch/namespaces/{namespace}/resourceclassparameters/{name}" :get
+             {:path-params   {"name" name "namespace" namespace }
+              :header-params {}
+              :query-params  {"allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "pretty" pretty "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn watch-resource-v1alpha2-namespaced-resource-class-parameters
+  "
+  watch changes to an object of kind ResourceClassParameters. deprecated: use the 'watch' parameter with a list operation instead, filtered to a single item with the 'fieldSelector' parameter."
+  ([name namespace ] (watch-resource-v1alpha2-namespaced-resource-class-parameters name namespace nil))
+  ([name namespace optional-params]
+   (:data (watch-resource-v1alpha2-namespaced-resource-class-parameters-with-http-info name namespace optional-params))))
+
+(defn watch-resource-v1alpha2-namespaced-resource-class-parameters-list-with-http-info
+  "
+  watch individual changes to a list of ResourceClassParameters. deprecated: use the 'watch' parameter with a list operation instead."
+  ([namespace ] (watch-resource-v1alpha2-namespaced-resource-class-parameters-list-with-http-info namespace nil))
+  ([namespace {:keys [allow-watch-bookmarks continue field-selector label-selector limit pretty resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/watch/namespaces/{namespace}/resourceclassparameters" :get
+             {:path-params   {"namespace" namespace }
+              :header-params {}
+              :query-params  {"allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "pretty" pretty "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn watch-resource-v1alpha2-namespaced-resource-class-parameters-list
+  "
+  watch individual changes to a list of ResourceClassParameters. deprecated: use the 'watch' parameter with a list operation instead."
+  ([namespace ] (watch-resource-v1alpha2-namespaced-resource-class-parameters-list namespace nil))
+  ([namespace optional-params]
+   (:data (watch-resource-v1alpha2-namespaced-resource-class-parameters-list-with-http-info namespace optional-params))))
+
 (defn watch-resource-v1alpha2-pod-scheduling-context-list-for-all-namespaces-with-http-info
   "
   watch individual changes to a list of PodSchedulingContext. deprecated: use the 'watch' parameter with a list operation instead."
@@ -989,6 +1571,27 @@
   ([] (watch-resource-v1alpha2-resource-claim-list-for-all-namespaces nil))
   ([optional-params]
    (:data (watch-resource-v1alpha2-resource-claim-list-for-all-namespaces-with-http-info optional-params))))
+
+(defn watch-resource-v1alpha2-resource-claim-parameters-list-for-all-namespaces-with-http-info
+  "
+  watch individual changes to a list of ResourceClaimParameters. deprecated: use the 'watch' parameter with a list operation instead."
+  ([] (watch-resource-v1alpha2-resource-claim-parameters-list-for-all-namespaces-with-http-info nil))
+  ([{:keys [allow-watch-bookmarks continue field-selector label-selector limit pretty resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/watch/resourceclaimparameters" :get
+             {:path-params   {}
+              :header-params {}
+              :query-params  {"allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "pretty" pretty "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn watch-resource-v1alpha2-resource-claim-parameters-list-for-all-namespaces
+  "
+  watch individual changes to a list of ResourceClaimParameters. deprecated: use the 'watch' parameter with a list operation instead."
+  ([] (watch-resource-v1alpha2-resource-claim-parameters-list-for-all-namespaces nil))
+  ([optional-params]
+   (:data (watch-resource-v1alpha2-resource-claim-parameters-list-for-all-namespaces-with-http-info optional-params))))
 
 (defn watch-resource-v1alpha2-resource-claim-template-list-for-all-namespaces-with-http-info
   "
@@ -1052,4 +1655,67 @@
   ([] (watch-resource-v1alpha2-resource-class-list nil))
   ([optional-params]
    (:data (watch-resource-v1alpha2-resource-class-list-with-http-info optional-params))))
+
+(defn watch-resource-v1alpha2-resource-class-parameters-list-for-all-namespaces-with-http-info
+  "
+  watch individual changes to a list of ResourceClassParameters. deprecated: use the 'watch' parameter with a list operation instead."
+  ([] (watch-resource-v1alpha2-resource-class-parameters-list-for-all-namespaces-with-http-info nil))
+  ([{:keys [allow-watch-bookmarks continue field-selector label-selector limit pretty resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/watch/resourceclassparameters" :get
+             {:path-params   {}
+              :header-params {}
+              :query-params  {"allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "pretty" pretty "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn watch-resource-v1alpha2-resource-class-parameters-list-for-all-namespaces
+  "
+  watch individual changes to a list of ResourceClassParameters. deprecated: use the 'watch' parameter with a list operation instead."
+  ([] (watch-resource-v1alpha2-resource-class-parameters-list-for-all-namespaces nil))
+  ([optional-params]
+   (:data (watch-resource-v1alpha2-resource-class-parameters-list-for-all-namespaces-with-http-info optional-params))))
+
+(defn watch-resource-v1alpha2-resource-slice-with-http-info
+  "
+  watch changes to an object of kind ResourceSlice. deprecated: use the 'watch' parameter with a list operation instead, filtered to a single item with the 'fieldSelector' parameter."
+  ([name ] (watch-resource-v1alpha2-resource-slice-with-http-info name nil))
+  ([name {:keys [allow-watch-bookmarks continue field-selector label-selector limit pretty resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/watch/resourceslices/{name}" :get
+             {:path-params   {"name" name }
+              :header-params {}
+              :query-params  {"allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "pretty" pretty "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn watch-resource-v1alpha2-resource-slice
+  "
+  watch changes to an object of kind ResourceSlice. deprecated: use the 'watch' parameter with a list operation instead, filtered to a single item with the 'fieldSelector' parameter."
+  ([name ] (watch-resource-v1alpha2-resource-slice name nil))
+  ([name optional-params]
+   (:data (watch-resource-v1alpha2-resource-slice-with-http-info name optional-params))))
+
+(defn watch-resource-v1alpha2-resource-slice-list-with-http-info
+  "
+  watch individual changes to a list of ResourceSlice. deprecated: use the 'watch' parameter with a list operation instead."
+  ([] (watch-resource-v1alpha2-resource-slice-list-with-http-info nil))
+  ([{:keys [allow-watch-bookmarks continue field-selector label-selector limit pretty resource-version resource-version-match send-initial-events timeout-seconds watch ]}]
+   (call-api "/apis/resource.k8s.io/v1alpha2/watch/resourceslices" :get
+             {:path-params   {}
+              :header-params {}
+              :query-params  {"allowWatchBookmarks" allow-watch-bookmarks "continue" continue "fieldSelector" field-selector "labelSelector" label-selector "limit" limit "pretty" pretty "resourceVersion" resource-version "resourceVersionMatch" resource-version-match "sendInitialEvents" send-initial-events "timeoutSeconds" timeout-seconds "watch" watch }
+              :form-params   {}
+              :content-types ["*/*"]
+              :accepts       ["application/json" "application/yaml" "application/vnd.kubernetes.protobuf" "application/json;stream=watch" "application/vnd.kubernetes.protobuf;stream=watch"]
+              :auth-names    ["BearerToken"]})))
+
+(defn watch-resource-v1alpha2-resource-slice-list
+  "
+  watch individual changes to a list of ResourceSlice. deprecated: use the 'watch' parameter with a list operation instead."
+  ([] (watch-resource-v1alpha2-resource-slice-list nil))
+  ([optional-params]
+   (:data (watch-resource-v1alpha2-resource-slice-list-with-http-info optional-params))))
 

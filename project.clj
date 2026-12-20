@@ -1,4 +1,4 @@
-(defproject com.oscaro/clj-k8s "1.29.1.1"
+(defproject com.oscaro/clj-k8s "1.29.15.0"
   :license {:name "Eclipse Public License"
             :url  "http://www.eclipse.org/legal/epl-v10.html"}
   :description "Clojure kubernetes client API stub"

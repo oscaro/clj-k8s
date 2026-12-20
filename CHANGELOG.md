@@ -1,3 +1,7 @@
+# 1.29.15.0
+- Library version now tracks the Kubernetes patch release the stubs are generated from
+  (`<k8s major.minor.patch>.<revision>`); stubs are unchanged (upstream v1.29.15, the last 1.29 release)
+- `bin/openapi-generate` derives its default `K8S_VERSION` from the version in `project.clj`
 # 1.29.1.1
 - API stubs are now generated from the upstream Kubernetes v1.29.15 OpenAPI spec
 - **Breaking:** removed GKE and third-party CRD stubs (`*.gke.io`, `cloud.google.com`,

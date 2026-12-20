@@ -290,8 +290,8 @@
   ([spec n opts]
    (with-api-context spec
      (if-let [job (get-job spec n opts)]
-       (->> (get-in job [:spec :selector :matchLabels :controller-uid])
-            (str "controller-uid=")
+       (->> (get-in job [:spec :selector :matchLabels])
+            (->label-selector)
             (assoc opts :label-selector)
             (kc/list-core-v1-namespaced-pod (get-in job [:metadata :namespace]))
             :items)

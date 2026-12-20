@@ -11,23 +11,23 @@ See [OpenAPI specification](https://kubernetes.io/docs/concepts/overview/kuberne
 
 ## Generating Stubs
 
-Stubs are generated with [OpenAPIGenerator](https://openapi-generator.tech/) from OpenAPI 2.0/3.x Kubernetes API definition
+Stubs are generated with [swagger-codegen](https://github.com/swagger-api/swagger-codegen) from the
+**upstream** Kubernetes OpenAPI 2.0 definition (`api/openapi-spec/swagger.json` in
+[kubernetes/kubernetes](https://github.com/kubernetes/kubernetes)) for a given release.
+
+Only vanilla Kubernetes APIs are shipped: stubs are never generated from a live cluster, whose
+spec also exposes its CRDs and vendor extensions (GKE, operators, ...).
 
 ```bash
-# Check your kubernetes version:
-
-$ kubectl version -o yaml
-clientVersion:
-  gitVersion: v1.26.1
-  platform: linux/amd64
-serverVersion:
-  gitVersion: v1.26.1
-
-$  bin/openapi-generate
+# Requires java and curl. K8S_VERSION defaults to the release matching the library version.
+$ K8S_VERSION=1.29.15 bin/openapi-generate
 [...]
 
 $ git diff
 ```
+
+The script replaces every namespace in `src/kubernetes/api/`, so API versions removed upstream
+disappear as well. `src/kubernetes/core.clj` is hand-patched and is left untouched.
 
 ## API Usage
 

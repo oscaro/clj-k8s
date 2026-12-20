@@ -19,12 +19,20 @@
          (throw t#)))))
 
 
+(defn- label-key
+  "Renders a label key"
+  [k]
+  (if (keyword? k)
+    (subs (str k) 1)
+    (str k)))
+
+
 (defn ->label-selector
   [labels]
   (if (string? labels)
     labels
     (->> labels
-         (map (fn [[k v]] (format "%s=%s" (name k) v)))
+         (map (fn [[k v]] (format "%s=%s" (label-key k) v)))
          (str/join ","))))
 
 ;;; Kubernetes Related Predicates

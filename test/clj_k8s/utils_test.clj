@@ -40,3 +40,15 @@
         (is (false? (running? job)))
         (is (false? (succeeded? job)))
         (is (true? (failed? job)))))))
+
+
+(deftest label-selector-test
+  (testing "Strings are passed through"
+    (is (= "a=b" (->label-selector "a=b"))))
+
+  (testing "Label prefixes are kept"
+    (is (= "env=test,batch.kubernetes.io/controller-uid=1234"
+           (->label-selector (array-map :env "test"
+                                        :batch.kubernetes.io/controller-uid "1234"))))
+    (is (= "app.kubernetes.io/name=foo"
+           (->label-selector {"app.kubernetes.io/name" "foo"})))))

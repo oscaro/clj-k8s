@@ -7,7 +7,11 @@
 
 set -euxo pipefail
 
-export K8S_VERSION="${K8S_VERSION:-1.29.15}"
+# Default to the Kubernetes release matching the library version
+# (<k8s major.minor.patch>.<lib revision> in project.clj).
+PROJECT_K8S_VERSION="$(sed -nE 's/^\(defproject [^ ]+ "([0-9]+\.[0-9]+\.[0-9]+)\..*/\1/p' \
+                           "$(dirname "$0")/../project.clj")"
+export K8S_VERSION="${K8S_VERSION:-${PROJECT_K8S_VERSION:?cannot read version from project.clj}}"
 export CODEGEN_VERSION=2.2.1
 export K8S_OPENAPI_URL="https://raw.githubusercontent.com/kubernetes/kubernetes/v${K8S_VERSION}/api/openapi-spec/swagger.json"
 export CODEGEN_URL="https://repo1.maven.org/maven2/io/swagger/swagger-codegen-cli/${CODEGEN_VERSION}/swagger-codegen-cli-${CODEGEN_VERSION}.jar"

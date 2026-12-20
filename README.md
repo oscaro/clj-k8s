@@ -20,7 +20,7 @@ spec also exposes its CRDs and vendor extensions (GKE, operators, ...).
 
 ```bash
 # Requires java and curl. K8S_VERSION defaults to the release matching the library version.
-$ K8S_VERSION=1.29.15 bin/openapi-generate
+$ K8S_VERSION=1.30.14 bin/openapi-generate
 [...]
 
 $ git diff
@@ -104,7 +104,7 @@ lein test
 
 ## License
 
-Copyright © 2019-2023 Oscaro
+Copyright © 2019-2026 Oscaro
 
 Distributed under the Eclipse Public License either version 1.0 or (at
 your option) any later version.

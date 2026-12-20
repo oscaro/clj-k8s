@@ -36,7 +36,7 @@ jobs:
       uses: medyagh/setup-minikube@e9e035a86bbc3caea26a450bd4dbf9d0c453682e # v0.0.21
       with:
         minikube-version: '1.39.0'
-        kubernetes-version: '1.29.15'
+        kubernetes-version: '1.30.14'
     - name: Setup Minikube Env for test #1
       run: kubectl -n kube-system create serviceaccount toast
     - name: Setup Minikube Env for test #2

@@ -1,3 +1,11 @@
+# 1.30.14.0
+- API stubs are now generated from the upstream Kubernetes v1.30.14 OpenAPI spec (last 1.30 release)
+- Added `admissionregistration.k8s.io/v1` ValidatingAdmissionPolicy and ValidatingAdmissionPolicyBinding
+  (GA in 1.30) to `admissionregistration-v-`
+- Added `storagemigration.k8s.io/v1alpha1` (`storagemigration`, `storagemigration-v-alpha-`)
+- Added `resource.k8s.io/v1alpha2` ResourceSlice, ResourceClaimParameters and ResourceClassParameters
+  to `resource-v-alpha-`
+- No API namespace or function was removed
 # 1.29.15.0
 - Library version now tracks the Kubernetes patch release the stubs are generated from
   (`<k8s major.minor.patch>.<revision>`); stubs are unchanged (upstream v1.29.15, the last 1.29 release)

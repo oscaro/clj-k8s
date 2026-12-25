@@ -25,10 +25,8 @@
 (defonce ^:private default-k8s-svc-port (System/getenv "KUBERNETES_SERVICE_PORT"))
 
 
-;;; See: https://cloud.google.com/docs/authentication/application-default-credentials?hl=fr
 (defonce ^:private default-cluster-service-account-dir
-  (or (System/getenv "GOOGLE_APPLICATION_CREDENTIALS")
-      "/var/run/secrets/kubernetes.io/serviceaccount"))
+  "/var/run/secrets/kubernetes.io/serviceaccount")
 
 ;;; Kubernetes Token
 (defonce ^:private token-from-env (str (System/getenv "KUBERNETES_TOKEN")))
@@ -49,9 +47,17 @@
   "Detect if the current context is a GKE cluster.
    Logic is based on `gke_*` naming scheme"
   [current-context]
-  (str/starts-with? current-context "gke_"))
+  (str/starts-with? (str current-context) "gke_"))
 
 ;;; Authentification
+
+(defn- env-base-url
+  "API server URL from the host and port given by Kubernetes to its pods"
+  [host port]
+  (format "https://%s:%s"
+          (if (str/includes? host ":") (str "[" host "]") host)
+          port))
+
 
 (defn mk-client
   "Generic client builder
@@ -64,7 +70,7 @@
       configurations, required env variables are:
 
       - `KUBERNETES_SERVICE_HOST` - the Kubernetes Service Endpoint
-      - `KUBERNETES_SERVICE_HOST` - the Kubernetes Service Endpoint Port
+      - `KUBERNETES_SERVICE_PORT` - the Kubernetes Service Endpoint Port
       - `KUBERNETES_TOKEN`        - the actual Kubernetes token to be used
          See: https://docs.selectel.com/cloud/managed-kubernetes/instructions/service-account-token
 
@@ -86,7 +92,7 @@
   ([]
    (if (and default-k8s-svc-host default-k8s-svc-port (not-empty token-from-env))
      (models/validate ::models/kube-client
-                      {:base-url default-k8s-svc-host
+                      {:base-url  (env-base-url default-k8s-svc-host default-k8s-svc-port)
                        :auths     {"BearerToken" (str "Bearer " token-from-env)}
                        :namespace default-ns})
      (mk-client default-kube-config-path)))
@@ -106,9 +112,10 @@
          token (if (is-current-gke? current-context)
                  (gke/get-google-access-token)
                  token)]
-     {:base-url  (get-in cluster [:cluster :server])
-      :auths     {"BearerToken" (str "Bearer " token)}
-      :namespace (get-in context [:context :namespace] default-ns)})))
+     (models/validate ::models/kube-client
+                      {:base-url  (get-in cluster [:cluster :server])
+                       :auths     {"BearerToken" (str "Bearer " token)}
+                       :namespace (get-in context [:context :namespace] default-ns)}))))
 
 ;;; Api Utils
 
@@ -127,6 +134,28 @@
 (defn active-ns [spec]
   (with-api-context spec
     (:namespace k/*api-context*)))
+
+(defn- resolve-ns
+  "Namespace of a call: from the options, the manifest, the client, or the default one"
+  ([spec opts] (resolve-ns spec opts nil))
+  ([spec opts manifest]
+   (or (:namespace opts)
+       (get-in manifest [:metadata :namespace])
+       (:namespace spec)
+       default-ns)))
+
+
+(defn- ->list-opts
+  [opts]
+  (when (:watch opts)
+    (throw (IllegalArgumentException. "Watching resources is not supported")))
+  (update opts :label-selector ->label-selector))
+
+
+(defn- ->items
+  "Items of a list response, with the list metadata attached"
+  [{:keys [items metadata]}]
+  (some-> items (with-meta metadata)))
 
 ;;; Version
 
@@ -175,67 +204,66 @@
   "Fetches the specified endpoints or
    returns nil if not found"
   {:added "1.25.8.2"}
-  ([spec ns] (get-endpoints spec ns {}))
-  ([spec ep-name {:keys [namespace] :or {namespace default-ns} :as opts}]
+  ([spec ep-name] (get-endpoints spec ep-name {}))
+  ([spec ep-name opts]
    (with-api-context spec
      (not-found->nil
-      (kc/read-core-v1-namespaced-endpoints ep-name namespace opts)))))
+      (kc/read-core-v1-namespaced-endpoints ep-name (resolve-ns spec opts) opts)))))
 
 
 (defn create-endpoint
   "Create a new endpoint"
   {:added "1.25.8.2"}
   ([spec ep-spec] (create-endpoint spec ep-spec {}))
-  ([spec ep-spec {:keys [namespace] :or {namespace default-ns} :as opts}]
+  ([spec ep-spec opts]
    (with-api-context spec
-     (not-found->nil
-      (kc/create-core-v1-namespaced-endpoints namespace ep-spec opts)))))
+     (kc/create-core-v1-namespaced-endpoints (resolve-ns spec opts ep-spec) ep-spec opts))))
 
 
 ;;; Pods
 
 (defn list-pods
-  "List or watch pods"
+  "List pods. The list metadata, like `:continue` when `:limit` is set,
+   are attached to the result as metadata"
   {:added "1.25.8.2"}
   ([spec] (list-pods spec {}))
-  ([spec {:keys [namespace all-namespaces]
-          :or {namespace default-ns} :as opts}]
+  ([spec {:keys [all-namespaces] :as opts}]
    (with-api-context spec
-     (let [opts (update opts :label-selector ->label-selector)]
-       (:items
+     (let [opts (->list-opts opts)]
+       (->items
         (if all-namespaces
           (kc/list-core-v1-pod-for-all-namespaces opts)
-          (kc/list-core-v1-namespaced-pod namespace opts)))))))
+          (kc/list-core-v1-namespaced-pod (resolve-ns spec opts) opts)))))))
 
 
 (defn get-pod
   "Retrieve pod informations"
   {:added "1.25.8.2"}
   ([spec pod-name] (get-pod spec pod-name {}))
-  ([spec pod-name {:keys [namespace] :or {namespace default-ns} :as opts}]
+  ([spec pod-name opts]
    (with-api-context spec
      (not-found->nil
-      (kc/read-core-v1-namespaced-pod pod-name namespace opts)))))
+      (kc/read-core-v1-namespaced-pod pod-name (resolve-ns spec opts) opts)))))
 
 
 (defn delete-pod
   "Delete a pod by his name"
   {:added "1.25.8.2"}
   ([spec pod-name] (delete-pod spec pod-name {}))
-  ([spec pod-name {:keys [namespace] :or {namespace default-ns} :as opts}]
+  ([spec pod-name opts]
    (with-api-context spec
      (not-found->nil
-      (kc/delete-core-v1-namespaced-pod pod-name namespace opts)))))
+      (kc/delete-core-v1-namespaced-pod pod-name (resolve-ns spec opts) opts)))))
 
 
 (defn pod-logs
   "Reads the logs of a specific pod"
   {:added "1.25.8.2"}
   ([spec n] (pod-logs spec n {}))
-  ([spec n {:keys [namespace] :or {namespace default-ns} :as opts}]
+  ([spec n opts]
    (with-api-context spec
      (not-found->nil
-      (kc/read-core-v1-namespaced-pod-log n namespace opts)))))
+      (kc/read-core-v1-namespaced-pod-log n (resolve-ns spec opts) opts)))))
 
 
 ;;; Jobs Batch
@@ -245,22 +273,23 @@
   "Fetches the specified job or returns nil if not found"
   {:added "1.25.8.2"}
   ([spec n] (get-job spec n {}))
-  ([spec n {:keys [namespace] :or {namespace default-ns} :as opts}]
+  ([spec n opts]
    (with-api-context spec
      (not-found->nil
-      (kb/read-batch-v1-namespaced-job n namespace opts)))))
+      (kb/read-batch-v1-namespaced-job n (resolve-ns spec opts) opts)))))
 
 (defn list-jobs
-  "List or watch jobs"
+  "List jobs. The list metadata, like `:continue` when `:limit` is set,
+   are attached to the result as metadata"
   {:added "1.25.8.2"}
   ([spec] (list-jobs spec {}))
-  ([spec {:keys [namespace all-namespaces] :or {namespace default-ns} :as opts}]
+  ([spec {:keys [all-namespaces] :as opts}]
    (with-api-context spec
-     (let [opts (update opts :label-selector ->label-selector)]
-       (:items
+     (let [opts (->list-opts opts)]
+       (->items
         (if all-namespaces
           (kb/list-batch-v1-job-for-all-namespaces opts)
-          (kb/list-batch-v1-namespaced-job namespace opts)))))))
+          (kb/list-batch-v1-namespaced-job (resolve-ns spec opts) opts)))))))
 
 
 (defn submit-job
@@ -269,18 +298,18 @@
   ([spec job-spec] (submit-job spec job-spec {}))
   ([spec job-spec opts]
    (with-api-context spec
-     (let [job-ns (get-in job-spec [:metadata :namespace] default-ns)]
-       (kb/create-batch-v1-namespaced-job job-ns job-spec opts)))))
+     (kb/create-batch-v1-namespaced-job (resolve-ns spec opts job-spec) job-spec opts))))
 
 
 (defn delete-job
-  "Deletes a job"
+  "Deletes a job, returns nil if not found"
   {:added "1.25.8.2"}
   ([spec n] (delete-job spec n {}))
-  ([spec n {:keys [namespace] :or {namespace default-ns} :as opts}]
+  ([spec n opts]
    (with-api-context spec
      (let [opts (merge {:propagation-policy "Foreground"} opts)]
-       (kb/delete-batch-v1-namespaced-job n namespace opts)))))
+       (not-found->nil
+        (kb/delete-batch-v1-namespaced-job n (resolve-ns spec opts) opts))))))
 
 
 (defn job-pods

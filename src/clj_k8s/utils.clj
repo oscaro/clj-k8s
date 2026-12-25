@@ -37,26 +37,26 @@
 
 ;;; Kubernetes Related Predicates
 
-(defn- current-condition
-  [{:keys [conditions]}]
-  (->> conditions
-       (filter #(= (:status %) "True"))
-       first))
+(defn- condition?
+  "True if one of the given condition types currently holds"
+  [{:keys [conditions]} & types]
+  (boolean (some #(and (= (:status %) "True") (contains? (set types) (:type %)))
+                 conditions)))
 
 
 (defn running?
   "Returns true if the job is still running"
   [{:keys [status]}]
-  (boolean (and status (nil? (current-condition status)))))
+  (and (some? status) (not (condition? status "Complete" "Failed" "Suspended"))))
 
 
 (defn succeeded?
   "Returns true if the job was successful"
   [{:keys [status]}]
-  (= (:type (current-condition status)) "Complete"))
+  (condition? status "Complete"))
 
 
 (defn failed?
   "Returns true if the job failed"
   [{:keys [status]}]
-  (or (nil? status) (= (:type (current-condition status)) "Failed")))
+  (or (nil? status) (condition? status "Failed")))

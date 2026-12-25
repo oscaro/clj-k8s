@@ -20,7 +20,7 @@ spec also exposes its CRDs and vendor extensions (GKE, operators, ...).
 
 ```bash
 # Requires java and curl. K8S_VERSION defaults to the release matching the library version.
-$ K8S_VERSION=1.30.14 bin/openapi-generate
+$ K8S_VERSION=1.31.14 bin/openapi-generate
 [...]
 
 $ git diff

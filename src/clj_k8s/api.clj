@@ -189,7 +189,7 @@
   ([spec ep-spec {:keys [namespace] :or {namespace default-ns} :as opts}]
    (with-api-context spec
      (not-found->nil
-      (kc/create-core-v1-namespaced-endpoints ep-spec namespace opts)))))
+      (kc/create-core-v1-namespaced-endpoints namespace ep-spec opts)))))
 
 
 ;;; Pods
@@ -221,7 +221,7 @@
 (defn delete-pod
   "Delete a pod by his name"
   {:added "1.25.8.2"}
-  ([spec pod-name] (get-pod spec pod-name {}))
+  ([spec pod-name] (delete-pod spec pod-name {}))
   ([spec pod-name {:keys [namespace] :or {namespace default-ns} :as opts}]
    (with-api-context spec
      (not-found->nil

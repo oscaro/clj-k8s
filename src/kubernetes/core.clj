@@ -189,11 +189,18 @@
       first
       (or (default-to-json-mime (first mimes)))))
 
+(defn json-body-mime?
+  "Check if a body of the given MIME can be written as JSON: JSON itself, the
+  JSON based formats (patches), and server-side apply, as JSON is valid YAML."
+  [mime]
+  (or (json-mime? mime)
+      (and mime (re-matches #"(?i)application/([^;]+\+json|apply-patch\+yaml)(;.*)?" (name mime)))))
+
 (defn serialize
   "Serialize the given data according to content-type.
   Only JSON is supported for now."
   [data content-type]
-  (if (json-mime? content-type)
+  (if (json-body-mime? content-type)
     (generate-string data {:date-format (:datetime-format *api-context*)})
     (throw (IllegalArgumentException. (str "Content type \"" content-type "\" is not support for serialization")))))
 
@@ -218,8 +225,17 @@
        (map (fn [[k v]] (array-map :name k :content v)))
        vec))
 
+(defn parse-error-body
+  "Parse the JSON object of an error response, any other body is returned as is."
+  [body]
+  (let [parsed (try
+                 (parse-string body)
+                 (catch Exception _ nil))]
+    (if (map? parsed) parsed body)))
+
 (defn call-api
-  "Call an API by making HTTP request and return its response."
+  "Call an API by making HTTP request and return its response.
+  The :content-type of *api-context*, if any, replaces the default one."
   [path method {:keys [path-params body-param content-types accepts auth-names] :as opts}]
   (try
     (let [{:keys [debug]} *api-context*
@@ -228,7 +244,7 @@
           header-params (merge header-params (:header-params opts))
           form-params (merge form-params (:form-params opts))
           url (make-url path path-params)
-          content-type (or (json-preferred-mime content-types) (and body-param :json))
+          content-type (or (:content-type *api-context*) (json-preferred-mime content-types) (and body-param :json))
           accept (or (json-preferred-mime accepts) :json)
           multipart? (= "multipart/form-data" content-type)
           req-opts (cond-> req-opts
@@ -250,4 +266,5 @@
       (throw (ex-info (.getMessage e)
                       (merge {:method method :path path}
                              (some-> (ex-data e)
-                                     (update :body parse-string))))))))
+                                     (update :body parse-error-body)))
+                      e)))))

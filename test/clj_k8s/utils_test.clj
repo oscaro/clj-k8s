@@ -52,3 +52,18 @@
                                         :batch.kubernetes.io/controller-uid "1234"))))
     (is (= "app.kubernetes.io/name=foo"
            (->label-selector {"app.kubernetes.io/name" "foo"})))))
+
+
+(deftest job-interim-conditions-test
+  (let [job (fn [& types] {:status {:conditions (map #(hash-map :type % :status "True") types)}})
+        states (juxt running? succeeded? failed?)]
+    (testing "Final condition is found after the interim one (Kubernetes >= 1.31)"
+      (is (= [false true false] (states (job "SuccessCriteriaMet" "Complete"))))
+      (is (= [false false true] (states (job "FailureTarget" "Failed")))))
+
+    (testing "Job is still running while its pods terminate"
+      (is (= [true false false] (states (job "SuccessCriteriaMet"))))
+      (is (= [true false false] (states (job "FailureTarget")))))
+
+    (testing "Suspended job is not running"
+      (is (= [false false false] (states (job "Suspended")))))))

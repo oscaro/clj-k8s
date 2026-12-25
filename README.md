@@ -37,36 +37,37 @@ Client is modelized by a map, initialization function depend of your Kubernetes 
 
 
 ```clojure
-(ns test
-  (:require [clj-k8s.auth :as ka]))
+(require '[clj-k8s.api :as k])
 
-;; From ServiceAccount
-(def client (ka/from-service-account))
+;; From explicit values, recommended
+(def client (k/mk-client {:base-url  "https://localhost:6443"
+                          :token     "eyGteo8o..."
+                          :namespace "wilkins"}))
 
-;; From GKE
-(def client (ka/from-gcp-kube-config))
+;; From the environment, or the default kubeconfig if it is not complete
+(def client (k/mk-client))
 
-;; From Env
-(def client (ka/from-token))
-
-;; The default & Generic way
-(def client (ka/from-spec {:base-url "https://localhost:6443"
-                           :token "eyGteo8o..."
-                           :namespace "wilkins"}))
+;; From the current context of a kubeconfig file
+(def client (k/mk-client "/path/to/kubeconfig"))
+(def client (k/mk-client "/path/to/kubeconfig" "eyGteo8o..."))
 ```
 
 #### Special Notes
-- For GKE, the `KUBECONFIG` env variable is honored and `~/.kube/config` used as fallback if path isn't set via argv.
-- For environment variable, the `K8S_TOKEN` should be setup if not provided by argument
+- The environment is used when `KUBERNETES_SERVICE_HOST`, `KUBERNETES_SERVICE_PORT` and `KUBERNETES_TOKEN` are all set.
+- The default kubeconfig is `KUBECONFIG`, with `~/.kube/config` used as fallback.
+- Credentials stored in the kubeconfig are not read: the token comes from the argument or from `KUBERNETES_TOKEN`.
+  For GKE contexts (`gke_*`), it is fetched with the Google application default credentials.
 
-The Authentification method is subjected to change in the future, with a generic function for context resolving. We recommand using the `from-spec` method for the moment.
+#### Namespace
+Calls use, in this order: the `:namespace` option, the `metadata.namespace` of the manifest (creations only), the
+`:namespace` of the client, then `default`.
 
 ## API Methods
 
 ### Namespaces
 
 ```clojure
-(require [clj-k8s.api :as k])
+(require '[clj-k8s.api :as k])
 
 (k/get-namespace client "default")
 (k/create-namespace client "foobar")
@@ -91,7 +92,7 @@ ey...
 ```bash
 kubectl -n kube-system create serviceaccount toast
 kubectl -n kube-system create clusterrolebinding toast-bind --clusterrole=cluster-admin --serviceaccount=kube-system:toast
-export K8S_TOKEN=$(kubectl -n kube-system create token toast)
+export KUBERNETES_TOKEN=$(kubectl -n kube-system create token toast)
 ```
 
 ### Lauching tests

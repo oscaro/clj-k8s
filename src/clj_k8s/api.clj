@@ -4,14 +4,12 @@
             [clj-k8s.utils :refer [find-named not-found->nil
                                    ->label-selector]]
             [clj-k8s.models :as models]
-            [clj-k8s.resource :refer [defresource default-ns resolve-ns
-                                      ->list-opts ->items]]
+            [clj-k8s.resource :refer [defresource default-ns resolve-ns]]
             [clojure.java.io :as io]
             [clojure.string :as str]
             [kubernetes.core :as k]
             [kubernetes.api.version :as kv]
-            [kubernetes.api.core-v- :as kc]
-            [kubernetes.api.batch-v- :as kb]))
+            [kubernetes.api.core-v- :as kc]))
 
 ;;; =====================================
 ;;;  Public API
@@ -144,8 +142,14 @@
 
 ;;; Namespaces
 
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "namespace"
+              :namespaced? false
+              :verbs [:list :get :update :patch :delete]
+              :added {:get "1.25.8.2" :delete "1.25.8.2"}})
+
+
 (defn create-namespace
-  "Create a new namespace"
+  "Create a new namespace, from its name or its manifest"
   {:added "1.25.8.2"}
   ([spec ns-spec] (create-namespace spec ns-spec {}))
   ([spec ns-spec opts]
@@ -155,89 +159,23 @@
        (kc/create-core-v1-namespace ns-spec opts)))))
 
 
-(defn get-namespace
-  "Retrieve informations about the selected namespace"
-  {:added "1.25.8.2"}
-  ([spec n] (get-namespace spec n {}))
-  ([spec n opts]
-   (with-api-context spec
-     (not-found->nil
-      (kc/read-core-v1-namespace n opts)))))
-
-
-(defn delete-namespace
-  "Delete the selected namespace"
-  {:added "1.25.8.2"}
-  ([spec ns] (delete-namespace spec ns {}))
-  ([spec ns opts]
-   (with-api-context spec
-     (not-found->nil
-      (kc/delete-core-v1-namespace ns opts)))))
-
-
-(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "namespace"
-              :namespaced? false :verbs [:list :update :patch]})
-
 ;;; Endpoints
 
-(defn get-endpoints
-  "Fetches the specified endpoints or
-   returns nil if not found"
-  {:added "1.25.8.2"}
-  ([spec ep-name] (get-endpoints spec ep-name {}))
-  ([spec ep-name opts]
-   (with-api-context spec
-     (not-found->nil
-      (kc/read-core-v1-namespaced-endpoints ep-name (resolve-ns spec opts) opts)))))
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "endpoints" :plural "endpoints"
+              :added {:get "1.25.8.2"}})
 
 
 (defn create-endpoint
-  "Create a new endpoint"
+  "Same as `create-endpoints`"
   {:added "1.25.8.2"}
-  ([spec ep-spec] (create-endpoint spec ep-spec {}))
-  ([spec ep-spec opts]
-   (with-api-context spec
-     (kc/create-core-v1-namespaced-endpoints (resolve-ns spec opts ep-spec) ep-spec opts))))
-
-
-(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "endpoints" :plural "endpoints"
-              :verbs [:list :create :update :patch :delete]})
+  ([spec ep-spec] (create-endpoints spec ep-spec))
+  ([spec ep-spec opts] (create-endpoints spec ep-spec opts)))
 
 
 ;;; Pods
 
-(defn list-pods
-  "List pods. The list metadata, like `:continue` when `:limit` is set,
-   are attached to the result as metadata"
-  {:added "1.25.8.2"}
-  ([spec] (list-pods spec {}))
-  ([spec {:keys [all-namespaces] :as opts}]
-   (with-api-context spec
-     (let [opts (->list-opts opts)]
-       (->items
-        (if all-namespaces
-          (kc/list-core-v1-pod-for-all-namespaces opts)
-          (kc/list-core-v1-namespaced-pod (resolve-ns spec opts) opts)))))))
-
-
-(defn get-pod
-  "Retrieve pod informations"
-  {:added "1.25.8.2"}
-  ([spec pod-name] (get-pod spec pod-name {}))
-  ([spec pod-name opts]
-   (with-api-context spec
-     (not-found->nil
-      (kc/read-core-v1-namespaced-pod pod-name (resolve-ns spec opts) opts)))))
-
-
-(defn delete-pod
-  "Delete a pod by his name"
-  {:added "1.25.8.2"}
-  ([spec pod-name] (delete-pod spec pod-name {}))
-  ([spec pod-name opts]
-   (with-api-context spec
-     (not-found->nil
-      (kc/delete-core-v1-namespaced-pod pod-name (resolve-ns spec opts) opts)))))
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "pod"
+              :added {:list "1.25.8.2" :get "1.25.8.2" :delete "1.25.8.2"}})
 
 
 (defn pod-logs
@@ -250,54 +188,18 @@
       (kc/read-core-v1-namespaced-pod-log n (resolve-ns spec opts) opts)))))
 
 
-(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "pod"
-              :verbs [:create :update :patch]})
-
-
 ;;; Jobs Batch
 
-
-(defn get-job
-  "Fetches the specified job or returns nil if not found"
-  {:added "1.25.8.2"}
-  ([spec n] (get-job spec n {}))
-  ([spec n opts]
-   (with-api-context spec
-     (not-found->nil
-      (kb/read-batch-v1-namespaced-job n (resolve-ns spec opts) opts)))))
-
-(defn list-jobs
-  "List jobs. The list metadata, like `:continue` when `:limit` is set,
-   are attached to the result as metadata"
-  {:added "1.25.8.2"}
-  ([spec] (list-jobs spec {}))
-  ([spec {:keys [all-namespaces] :as opts}]
-   (with-api-context spec
-     (let [opts (->list-opts opts)]
-       (->items
-        (if all-namespaces
-          (kb/list-batch-v1-job-for-all-namespaces opts)
-          (kb/list-batch-v1-namespaced-job (resolve-ns spec opts) opts)))))))
+(defresource {:api kubernetes.api.batch-v- :group "batch-v1" :kind "job"
+              :added    {:list "1.25.8.2" :get "1.25.8.2" :delete "1.25.8.2"}
+              :defaults {:delete {:propagation-policy "Foreground"}}})
 
 
 (defn submit-job
-  "Submits a job for execution"
+  "Submits a job for execution, same as `create-job`"
   {:added "1.25.8.2"}
-  ([spec job-spec] (submit-job spec job-spec {}))
-  ([spec job-spec opts]
-   (with-api-context spec
-     (kb/create-batch-v1-namespaced-job (resolve-ns spec opts job-spec) job-spec opts))))
-
-
-(defn delete-job
-  "Deletes a job, returns nil if not found"
-  {:added "1.25.8.2"}
-  ([spec n] (delete-job spec n {}))
-  ([spec n opts]
-   (with-api-context spec
-     (let [opts (merge {:propagation-policy "Foreground"} opts)]
-       (not-found->nil
-        (kb/delete-batch-v1-namespaced-job n (resolve-ns spec opts) opts))))))
+  ([spec job-spec] (create-job spec job-spec))
+  ([spec job-spec opts] (create-job spec job-spec opts)))
 
 
 (defn job-pods
@@ -314,9 +216,6 @@
             :items)
        []))))
 
-
-(defresource {:api kubernetes.api.batch-v- :group "batch-v1" :kind "job"
-              :verbs [:update :patch]})
 
 (defresource {:api kubernetes.api.batch-v- :group "batch-v1" :kind "cron-job"})
 

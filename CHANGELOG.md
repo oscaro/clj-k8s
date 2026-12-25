@@ -3,8 +3,8 @@
   - services, endpoints, config maps, secrets, service accounts, persistent volumes and their claims, resource quotas,
     limit ranges
   - deployments, stateful sets, daemon sets, replica sets, cron jobs, ingresses
-- Added `create-pod`, `update-pod`, `patch-pod`, `update-job`, `patch-job`, `list-namespaces`, `update-namespace` and
-  `patch-namespace`
+- Added `create-pod`, `update-pod`, `patch-pod`, `create-job` (same as `submit-job`), `update-job`, `patch-job`,
+  `list-namespaces`, `update-namespace` and `patch-namespace`
 - Added functions to read events, and to list, get, update, patch and delete nodes
 - Added `clj-k8s.resource/defresource`, which defines these functions from the API stubs
 - **Breaking:** calls now use the `:namespace` of the client (including the one of the kubeconfig context) when no

@@ -5,6 +5,7 @@
             [clj-k8s.resource :as r]
             [clojure.test :refer :all]
             [kubernetes.api.apps-v- :as ka]
+            [kubernetes.api.batch-v- :as kb]
             [kubernetes.api.core-v- :as kc])
   (:import (clojure.lang ExceptionInfo)))
 
@@ -31,7 +32,7 @@
    ["stateful-set" "stateful-sets"]                       all-verbs
    ["daemon-set" "daemon-sets"]                           all-verbs
    ["replica-set" "replica-sets"]                         all-verbs
-   ["job" "jobs"]                                         (disj all-verbs :create) ; submit-job
+   ["job" "jobs"]                                         all-verbs
    ["cron-job" "cron-jobs"]                               all-verbs
    ["ingress" "ingresses"]                                all-verbs})
 
@@ -138,3 +139,27 @@
                  (macroexpand-1 `(r/defresource {:api   kubernetes.api.core-v-
                                                  :group "core-v1"
                                                  :kind  "nop"}))))))
+
+(deftest added-test
+  (let [added #(:added (meta (ns-resolve 'clj-k8s.api %)))]
+    (is (= "1.25.8.2" (added 'get-pod)))
+    (is (= "1.31.14.1" (added 'patch-pod)))))
+
+(deftest defaults-test
+  (with-redefs [kb/delete-batch-v1-namespaced-job stub]
+    (testing "Default options are sent"
+      (is (= ["j" "foo" {:propagation-policy "Foreground"}] (k/delete-job spec "j")))
+      (is (= ["j" "bar" {:propagation-policy "Foreground" :namespace "bar"}]
+             (k/delete-job spec "j" {:namespace "bar"}))))
+    (testing "Default options can be replaced"
+      (is (= ["j" "foo" {:propagation-policy "Orphan"}]
+             (k/delete-job spec "j" {:propagation-policy "Orphan"}))))))
+
+(deftest alias-test
+  (with-redefs [kb/create-batch-v1-namespaced-job      stub
+                kc/create-core-v1-namespaced-endpoints stub]
+    (doseq [[old new] [[k/submit-job k/create-job]
+                       [k/create-endpoint k/create-endpoints]]
+            args      [[{:a 1}] [{:a 1} {:namespace "bar"}]]]
+      (is (= (apply old spec args) (apply new spec args))))
+    (is (= ["foo" {:a 1} {}] (k/submit-job spec {:a 1}) (k/create-endpoint spec {:a 1})))))

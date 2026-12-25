@@ -75,86 +75,79 @@
 
 (defn- verb-form
   "Function definition of a verb"
-  [verb {:keys [api group kind plural namespaced?]}]
-  (let [scope   (when namespaced? "namespaced")
-        stub    (fn [stub-verb] (stub-symbol api stub-verb group scope kind))
-        label   (str/replace kind "-" " ")
-        labels  (str/replace plural "-" " ")
-        added   {:added "1.31.14.1"}
-        ;; Arguments shared by every stub call
+  [verb {:keys [api group kind plural namespaced? added defaults]}]
+  (let [scope    (when namespaced? "namespaced")
+        stub     (fn [stub-verb] (stub-symbol api stub-verb group scope kind))
+        label    (str/replace kind "-" " ")
+        labels   (str/replace plural "-" " ")
+        defaults (get defaults verb)
+        ;; Arguments of the functions
         [spec opts n manifest patch] (map symbol ["spec" "opts" "n" "manifest" "patch"])
-        ns-args (fn [& more] (when namespaced? [`(resolve-ns ~spec ~opts ~@more)]))]
-    (case verb
-      :list
-      (let [f (symbol (str "list-" plural))]
-        `(defn ~f
-           ~(str "List " labels ". The list metadata, like `:continue` when `:limit` is set,\n"
-                 "   are attached to the result as metadata"
-                 (when namespaced? ".\n   Every namespace is listed with `:all-namespaces`"))
-           ~added
-           ([~spec] (~f ~spec {}))
-           ([~spec ~opts]
-            (k/with-api-context ~spec
+        ns-args  (fn [& more] (when namespaced? [`(resolve-ns ~spec ~opts ~@more)]))
+
+        [f doc args body]
+        (case verb
+          :list
+          [(str "list-" plural)
+           (str "List " labels ". The list metadata, like `:continue` when `:limit` is set,\n"
+                "   are attached to the result as metadata"
+                (when namespaced? ".\n   Every namespace is listed with `:all-namespaces`"))
+           []
+           `(k/with-api-context ~spec
               (let [~opts (->list-opts ~opts)]
                 (->items
                  ~(if namespaced?
                     `(if (:all-namespaces ~opts)
                        (~(stub-symbol api "list" group kind "for-all-namespaces") ~opts)
                        (~(stub "list") ~@(ns-args) ~opts))
-                    `(~(stub "list") ~opts))))))))
+                    `(~(stub "list") ~opts)))))]
 
-      :get
-      (let [f (symbol (str "get-" kind))]
-        `(defn ~f
-           ~(str "Fetches the specified " label " or returns nil if not found")
-           ~added
-           ([~spec ~n] (~f ~spec ~n {}))
-           ([~spec ~n ~opts]
-            (k/with-api-context ~spec
+          :get
+          [(str "get-" kind)
+           (str "Fetches the specified " label " or returns nil if not found")
+           [n]
+           `(k/with-api-context ~spec
               (not-found->nil
-               (~(stub "read") ~n ~@(ns-args) ~opts))))))
+               (~(stub "read") ~n ~@(ns-args) ~opts)))]
 
-      :create
-      (let [f (symbol (str "create-" kind))]
-        `(defn ~f
-           ~(str "Creates the " label " described by the manifest")
-           ~added
-           ([~spec ~manifest] (~f ~spec ~manifest {}))
-           ([~spec ~manifest ~opts]
-            (k/with-api-context ~spec
-              (~(stub "create") ~@(ns-args manifest) ~manifest ~opts)))))
+          :create
+          [(str "create-" kind)
+           (str "Creates the " label " described by the manifest")
+           [manifest]
+           `(k/with-api-context ~spec
+              (~(stub "create") ~@(ns-args manifest) ~manifest ~opts))]
 
-      :update
-      (let [f (symbol (str "update-" kind))]
-        `(defn ~f
-           ~(str "Replaces the " label " named in the manifest metadata by the manifest")
-           ~added
-           ([~spec ~manifest] (~f ~spec ~manifest {}))
-           ([~spec ~manifest ~opts]
-            (k/with-api-context ~spec
-              (~(stub "replace") (manifest-name ~manifest) ~@(ns-args manifest) ~manifest ~opts)))))
+          :update
+          [(str "update-" kind)
+           (str "Replaces the " label " named in the manifest metadata by the manifest")
+           [manifest]
+           `(k/with-api-context ~spec
+              (~(stub "replace") (manifest-name ~manifest) ~@(ns-args manifest) ~manifest ~opts))]
 
-      :patch
-      (let [f (symbol (str "patch-" kind))]
-        `(defn ~f
-           ~(str "Patches the specified " label ". The format of the patch is set by `:patch-type`:\n"
-                 "   `:strategic` (default), `:merge`, `:json`, or `:apply` which requires `:field-manager`")
-           ~added
-           ([~spec ~n ~patch] (~f ~spec ~n ~patch {}))
-           ([~spec ~n ~patch ~opts]
-            (k/with-api-context (assoc ~spec :content-type (patch-content-type ~opts))
-              (~(stub "patch") ~n ~@(ns-args) ~patch ~opts)))))
+          :patch
+          [(str "patch-" kind)
+           (str "Patches the specified " label ". The format of the patch is set by `:patch-type`:\n"
+                "   `:strategic` (default), `:merge`, `:json`, or `:apply` which requires `:field-manager`")
+           [n patch]
+           `(k/with-api-context (assoc ~spec :content-type (patch-content-type ~opts))
+              (~(stub "patch") ~n ~@(ns-args) ~patch ~opts))]
 
-      :delete
-      (let [f (symbol (str "delete-" kind))]
-        `(defn ~f
-           ~(str "Deletes the specified " label ", returns nil if not found")
-           ~added
-           ([~spec ~n] (~f ~spec ~n {}))
-           ([~spec ~n ~opts]
-            (k/with-api-context ~spec
+          :delete
+          [(str "delete-" kind)
+           (str "Deletes the specified " label ", returns nil if not found")
+           [n]
+           `(k/with-api-context ~spec
               (not-found->nil
-               (~(stub "delete") ~n ~@(ns-args) ~opts)))))))))
+               (~(stub "delete") ~n ~@(ns-args) ~opts)))])
+        f (symbol f)]
+    `(defn ~f
+       ~(cond-> doc defaults (str ".\n   Default options: `" (pr-str defaults) "`"))
+       {:added ~(get added verb "1.31.14.1")}
+       ([~spec ~@args] (~f ~spec ~@args {}))
+       ([~spec ~@args ~opts]
+        ~(if defaults
+           `(let [~opts (merge ~defaults ~opts)] ~body)
+           body)))))
 
 
 (defmacro defresource
@@ -166,11 +159,15 @@
    - `:plural`      - used to name the `list-` function, defaults to the kind followed by an `s`
    - `:namespaced?` - false for the cluster-wide resources, defaults to true
    - `:verbs`       - functions to define, defaults to all of them:
-                      `:list`, `:get`, `:create`, `:update`, `:patch` and `:delete`"
-  [{:keys [kind plural namespaced? verbs]
+                      `:list`, `:get`, `:create`, `:update`, `:patch` and `:delete`
+   - `:added`       - library version which added the function, by verb
+   - `:defaults`    - default options of the function, by verb"
+  [{:keys [api kind plural namespaced? verbs]
     :or   {namespaced? true verbs all-verbs}
     :as   resource}]
   (let [resource (assoc resource
                         :plural (or plural (str kind "s"))
                         :namespaced? namespaced?)]
-    `(do ~@(mapv #(verb-form % resource) verbs))))
+    ;; Expansion loads the stubs, but it does not happen when the code is AOT compiled
+    `(do (require (quote ~api))
+         ~@(mapv #(verb-form % resource) verbs))))

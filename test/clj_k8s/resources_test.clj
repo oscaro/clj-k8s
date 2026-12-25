@@ -64,13 +64,13 @@
 
 (defmacro ^:private lifecycle
   "Checks every function of a resource"
-  [kind plural manifest & {:keys [create]}]
+  [kind plural manifest]
   (let [f #(symbol "clj-k8s.api" (str % "-" kind))]
     `(testing ~kind
        (check-lifecycle (assoc-in ~manifest [:metadata :name] ~(str "test-" kind))
                         {:list-fn   ~(symbol "clj-k8s.api" (str "list-" plural))
                          :get-fn    ~(f "get")
-                         :create-fn ~(or create (f "create"))
+                         :create-fn ~(f "create")
                          :update-fn ~(f "update")
                          :patch-fn  ~(f "patch")
                          :delete-fn ~(f "delete")}))))
@@ -100,7 +100,7 @@
   (lifecycle "daemon-set" "daemon-sets"
              {:spec {:selector {:matchLabels labels} :template template}})
   (let [job-spec {:suspend true :template (assoc-in template [:spec :restartPolicy] "Never")}]
-    (lifecycle "job" "jobs" {:spec job-spec} :create k/submit-job)
+    (lifecycle "job" "jobs" {:spec job-spec})
     (lifecycle "cron-job" "cron-jobs"
                {:spec {:suspend true :schedule "0 0 1 1 *" :jobTemplate {:spec job-spec}}}))
   (lifecycle "ingress" "ingresses"

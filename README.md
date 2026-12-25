@@ -83,7 +83,7 @@ Every resource has the same functions, named after it: `list-config-maps`, `get-
 |-------------------|-----------|
 | core/v1           | `namespace`, `pod`, `service`, `endpoints`, `config-map`, `secret`, `service-account`, `persistent-volume`, `persistent-volume-claim`, `resource-quota`, `limit-range`, `node` (no creation), `event` (list and get only) |
 | apps/v1           | `deployment`, `stateful-set`, `daemon-set`, `replica-set` |
-| batch/v1          | `job` (created by `submit-job`), `cron-job` |
+| batch/v1          | `job` (`submit-job` is the same as `create-job`), `cron-job` |
 | networking.k8s.io | `ingress` |
 
 `get-*` and `delete-*` return `nil` when the resource does not exist, any other error is thrown.

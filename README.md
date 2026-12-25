@@ -74,6 +74,50 @@ Calls use, in this order: the `:namespace` option, the `metadata.namespace` of t
 (k/delete-namespace client "foobar")
 ```
 
+### Resources
+
+Every resource has the same functions, named after it: `list-config-maps`, `get-config-map`, `create-config-map`,
+`update-config-map`, `patch-config-map` and `delete-config-map`.
+
+| API group         | Resources |
+|-------------------|-----------|
+| core/v1           | `namespace`, `pod`, `service`, `endpoints`, `config-map`, `secret`, `service-account`, `persistent-volume`, `persistent-volume-claim`, `resource-quota`, `limit-range`, `node` (no creation), `event` (list and get only) |
+| apps/v1           | `deployment`, `stateful-set`, `daemon-set`, `replica-set` |
+| batch/v1          | `job` (`submit-job` is the same as `create-job`), `cron-job` |
+| networking.k8s.io | `ingress` |
+
+`get-*` and `delete-*` return `nil` when the resource does not exist, any other error is thrown.
+
+```clojure
+(k/create-config-map client {:metadata {:name "settings"} :data {:color "blue"}})
+(k/get-config-map client "settings")
+(k/list-config-maps client {:label-selector {:app "web"}})
+(k/list-config-maps client {:all-namespaces true})
+(k/delete-config-map client "settings" {:namespace "foobar"})
+
+;; Full replacement, the name is read from the manifest
+(k/update-config-map client {:metadata {:name "settings"} :data {:color "red"}})
+
+;; Lists are paginated with `:limit` and `:continue`
+(let [page (k/list-pods client {:limit 100})]
+  (k/list-pods client {:limit 100 :continue (:continue (meta page))}))
+```
+
+#### Patches
+
+Patches are strategic merge patches by default, like `kubectl patch`. Use `:patch-type` for the other formats:
+
+```clojure
+(k/patch-deployment client "web" {:spec {:replicas 3}})
+(k/patch-deployment client "web" {:metadata {:labels {:env nil}}} {:patch-type :merge})
+(k/patch-deployment client "web" [{:op "remove" :path "/metadata/labels/env"}] {:patch-type :json})
+
+;; Server-side apply
+(k/patch-config-map client "settings"
+                    {:apiVersion "v1" :kind "ConfigMap" :data {:color "blue"}}
+                    {:patch-type :apply :field-manager "my-app"})
+```
+
 ## Testing
 
 ### Setup Minikube

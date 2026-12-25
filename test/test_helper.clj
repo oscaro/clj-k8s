@@ -67,3 +67,11 @@
            (sleep-secs ~interval)
            (if (< (now-nanos) end-time#)
              (recur)))))))
+
+
+(defn with-namespaced-client
+  "Fixture making the test namespace the one of the client, once it is ready to receive pods"
+  [f]
+  (binding [*client* (assoc *client* :namespace *namespace*)]
+    (wait-for (k/get-service-account *client* "default"))
+    (f)))

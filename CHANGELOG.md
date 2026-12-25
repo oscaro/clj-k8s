@@ -1,3 +1,27 @@
+# 1.31.14.1
+- Added functions to list, get, create, update, patch and delete (`list-services`, `get-service`...):
+  - services, endpoints, config maps, secrets, service accounts, persistent volumes and their claims, resource quotas,
+    limit ranges
+  - deployments, stateful sets, daemon sets, replica sets, cron jobs, ingresses
+- Added `create-pod`, `update-pod`, `patch-pod`, `create-job` (same as `submit-job`), `update-job`, `patch-job`,
+  `list-namespaces`, `update-namespace` and `patch-namespace`
+- Added functions to read events, and to list, get, update, patch and delete nodes
+- Added `clj-k8s.resource/defresource`, which defines these functions from the API stubs
+- **Breaking:** calls now use the `:namespace` of the client (including the one of the kubeconfig context) when no
+  `:namespace` option is given, instead of always using `default`
+- **Breaking:** `create-endpoint` throws when the namespace does not exist, instead of returning `nil`
+- **Breaking:** `delete-job` returns `nil` when the job does not exist, like the other deletions, instead of throwing
+- **Breaking:** `:watch true` is rejected by `list-pods` and `list-jobs`, it never returned anything
+- **Fix:** `patch-*` stubs always threw before sending the request. They send JSON patches by default, the
+  `:content-type` of `*api-context*` selects another patch format
+- **Fix:** `submit-job` honors the `:namespace` option
+- **Fix:** `succeeded?` and `failed?` were always false for finished jobs since Kubernetes 1.31, which adds the
+  `SuccessCriteriaMet` and `FailureTarget` conditions
+- **Fix:** `mk-client` built an URL without scheme nor port from `KUBERNETES_SERVICE_HOST`
+- **Fix:** `mk-client` rejects a kubeconfig whose current context has no cluster
+- **Fix:** `running-from-kube?` no longer depends on `GOOGLE_APPLICATION_CREDENTIALS`
+- **Fix:** HTTP errors with a non-JSON body are no longer hidden by a parsing error, and carry their cause
+- `list-pods` and `list-jobs` attach the list metadata (`:continue`...) to their result, as Clojure metadata
 # 1.31.14.0
 - API stubs are now generated from the upstream Kubernetes v1.31.14 OpenAPI spec (last 1.31 release)
 - **Breaking:** removed `networking-v-alpha-`: IPAddress and ServiceCIDR moved from `networking.k8s.io/v1alpha1`
@@ -19,21 +43,6 @@
   explain-data, and unknown keys given to `mk-client` are ignored instead of rejected
 - **Fix:** `(delete-pod spec pod-name)` now really deletes the pod (in the `default` namespace), it was only reading it
 - **Fix:** `create-endpoint` passed the namespace and the endpoint spec in the wrong order
-- **Breaking:** calls now use the `:namespace` of the client (including the one of the kubeconfig context) when no
-  `:namespace` option is given, instead of always using `default`
-- **Breaking:** `create-endpoint` throws when the namespace does not exist, instead of returning `nil`
-- **Breaking:** `delete-job` returns `nil` when the job does not exist, like the other deletions, instead of throwing
-- **Breaking:** `:watch true` is rejected by `list-pods` and `list-jobs`, it never returned anything
-- **Fix:** `patch-*` stubs always threw before sending the request. They send JSON patches by default, the
-  `:content-type` of `*api-context*` selects another patch format
-- **Fix:** `submit-job` honors the `:namespace` option
-- **Fix:** `succeeded?` and `failed?` were always false for finished jobs since Kubernetes 1.31, which adds the
-  `SuccessCriteriaMet` and `FailureTarget` conditions
-- **Fix:** `mk-client` built an URL without scheme nor port from `KUBERNETES_SERVICE_HOST`
-- **Fix:** `mk-client` rejects a kubeconfig whose current context has no cluster
-- **Fix:** `running-from-kube?` no longer depends on `GOOGLE_APPLICATION_CREDENTIALS`
-- **Fix:** HTTP errors with a non-JSON body are no longer hidden by a parsing error, and carry their cause
-- `list-pods` and `list-jobs` attach the list metadata (`:continue`...) to their result, as Clojure metadata
 # 1.30.14.0
 - API stubs are now generated from the upstream Kubernetes v1.30.14 OpenAPI spec (last 1.30 release)
 - Added `admissionregistration.k8s.io/v1` ValidatingAdmissionPolicy and ValidatingAdmissionPolicyBinding

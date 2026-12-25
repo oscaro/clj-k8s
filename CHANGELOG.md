@@ -1,3 +1,18 @@
+# 1.31.14.0
+- API stubs are now generated from the upstream Kubernetes v1.31.14 OpenAPI spec (last 1.31 release)
+- **Breaking:** removed `networking-v-alpha-`: IPAddress and ServiceCIDR moved from `networking.k8s.io/v1alpha1`
+  to `networking.k8s.io/v1beta1` (`networking-v-beta-`)
+- **Breaking:** `resource.k8s.io/v1alpha2` is replaced by `v1alpha3`, which is not compatible with it: functions in
+  `resource-v-alpha-` are renamed from `*-resource-v1alpha2-*` to `*-resource-v1alpha3-*`. ResourceClass,
+  ResourceClaimParameters and ResourceClassParameters are removed, DeviceClass is added
+- **Breaking:** in pod specs, `resourceClaims[].source` is removed: set `resourceClaimName` or
+  `resourceClaimTemplateName` directly on the `resourceClaims` entry
+- Added `coordination.k8s.io/v1alpha1` LeaseCandidate (`coordination-v-alpha-`)
+- Added `storage.k8s.io/v1beta1` VolumeAttributesClass (`storage-v-beta-`)
+- Note: the `networking.k8s.io/v1beta1` and `storage.k8s.io/v1beta1` APIs are disabled by default in Kubernetes 1.31
+  (feature gates `MultiCIDRServiceAllocator` and `VolumeAttributesClass`)
+- Note: Kubernetes 1.31 removed the `cephfs` and `rbd` volume plugins; these volume types are still in the API but
+  no longer work, use the Ceph CSI drivers instead
 # 1.30.14.0
 - API stubs are now generated from the upstream Kubernetes v1.30.14 OpenAPI spec (last 1.30 release)
 - Added `admissionregistration.k8s.io/v1` ValidatingAdmissionPolicy and ValidatingAdmissionPolicyBinding

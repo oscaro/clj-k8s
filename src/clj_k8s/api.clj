@@ -4,6 +4,8 @@
             [clj-k8s.utils :refer [find-named not-found->nil
                                    ->label-selector]]
             [clj-k8s.models :as models]
+            [clj-k8s.resource :refer [defresource default-ns resolve-ns
+                                      ->list-opts ->items]]
             [clojure.java.io :as io]
             [clojure.string :as str]
             [kubernetes.core :as k]
@@ -14,11 +16,6 @@
 ;;; =====================================
 ;;;  Public API
 ;;; ====================================
-
-;;; Constants
-
-(defonce ^:private default-ns "default")
-
 
 ;;; For application running in Kubernetes context only
 (defonce ^:private default-k8s-svc-host (System/getenv "KUBERNETES_SERVICE_HOST"))
@@ -135,27 +132,6 @@
   (with-api-context spec
     (:namespace k/*api-context*)))
 
-(defn- resolve-ns
-  "Namespace of a call: from the options, the manifest, the client, or the default one"
-  ([spec opts] (resolve-ns spec opts nil))
-  ([spec opts manifest]
-   (or (:namespace opts)
-       (get-in manifest [:metadata :namespace])
-       (:namespace spec)
-       default-ns)))
-
-
-(defn- ->list-opts
-  [opts]
-  (when (:watch opts)
-    (throw (IllegalArgumentException. "Watching resources is not supported")))
-  (update opts :label-selector ->label-selector))
-
-
-(defn- ->items
-  "Items of a list response, with the list metadata attached"
-  [{:keys [items metadata]}]
-  (some-> items (with-meta metadata)))
 
 ;;; Version
 
@@ -198,6 +174,10 @@
      (not-found->nil
       (kc/delete-core-v1-namespace ns opts)))))
 
+
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "namespace"
+              :namespaced? false :verbs [:list :update :patch]})
+
 ;;; Endpoints
 
 (defn get-endpoints
@@ -218,6 +198,10 @@
   ([spec ep-spec opts]
    (with-api-context spec
      (kc/create-core-v1-namespaced-endpoints (resolve-ns spec opts ep-spec) ep-spec opts))))
+
+
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "endpoints" :plural "endpoints"
+              :verbs [:list :create :update :patch :delete]})
 
 
 ;;; Pods
@@ -264,6 +248,10 @@
    (with-api-context spec
      (not-found->nil
       (kc/read-core-v1-namespaced-pod-log n (resolve-ns spec opts) opts)))))
+
+
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "pod"
+              :verbs [:create :update :patch]})
 
 
 ;;; Jobs Batch
@@ -325,3 +313,42 @@
             (kc/list-core-v1-namespaced-pod (get-in job [:metadata :namespace]))
             :items)
        []))))
+
+
+(defresource {:api kubernetes.api.batch-v- :group "batch-v1" :kind "job"
+              :verbs [:update :patch]})
+
+(defresource {:api kubernetes.api.batch-v- :group "batch-v1" :kind "cron-job"})
+
+
+;;; Core
+
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "service"})
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "config-map"})
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "secret"})
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "service-account"})
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "persistent-volume-claim"})
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "resource-quota"})
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "limit-range"})
+
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "event"
+              :verbs [:list :get]})
+
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "persistent-volume"
+              :namespaced? false})
+
+(defresource {:api kubernetes.api.core-v- :group "core-v1" :kind "node"
+              :namespaced? false :verbs [:list :get :update :patch :delete]})
+
+
+;;; Workloads
+
+(defresource {:api kubernetes.api.apps-v- :group "apps-v1" :kind "deployment"})
+(defresource {:api kubernetes.api.apps-v- :group "apps-v1" :kind "stateful-set"})
+(defresource {:api kubernetes.api.apps-v- :group "apps-v1" :kind "daemon-set"})
+(defresource {:api kubernetes.api.apps-v- :group "apps-v1" :kind "replica-set"})
+
+
+;;; Networking
+
+(defresource {:api kubernetes.api.networking-v- :group "networking-v1" :kind "ingress" :plural "ingresses"})

@@ -13,6 +13,10 @@
   (feature gates `MultiCIDRServiceAllocator` and `VolumeAttributesClass`)
 - Note: Kubernetes 1.31 removed the `cephfs` and `rbd` volume plugins; these volume types are still in the API but
   no longer work, use the Ceph CSI drivers instead
+- `prismatic/schema` is replaced by `clojure.spec.alpha`, which ships with Clojure (>= 1.9 required)
+- **Breaking:** `clj-k8s.models/KubeClientSpec` and `clj-k8s.models/KubeClient` are replaced by the specs
+  `:clj-k8s.models/kube-client-spec` and `:clj-k8s.models/kube-client`. Validation errors now carry the spec
+  explain-data, and unknown keys given to `mk-client` are ignored instead of rejected
 # 1.30.14.0
 - API stubs are now generated from the upstream Kubernetes v1.30.14 OpenAPI spec (last 1.30 release)
 - Added `admissionregistration.k8s.io/v1` ValidatingAdmissionPolicy and ValidatingAdmissionPolicyBinding

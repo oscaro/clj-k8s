@@ -1,10 +1,9 @@
 (ns clj-k8s.api
   (:require [yaml.core :as yaml]
-            [schema.core :as s]
             [clj-k8s.gke :as gke]
             [clj-k8s.utils :refer [find-named not-found->nil
                                    ->label-selector]]
-            [clj-k8s.models :refer :all]
+            [clj-k8s.models :as models]
             [clojure.java.io :as io]
             [clojure.string :as str]
             [kubernetes.core :as k]
@@ -86,17 +85,18 @@
   {:added "1.25.8.2"}
   ([]
    (if (and default-k8s-svc-host default-k8s-svc-port (not-empty token-from-env))
-     (s/validate KubeClient
-                 {:base-url default-k8s-svc-host
-                  :auths     {"BearerToken" (str "Bearer " token-from-env)}
-                  :namespace default-ns})
+     (models/validate ::models/kube-client
+                      {:base-url default-k8s-svc-host
+                       :auths     {"BearerToken" (str "Bearer " token-from-env)}
+                       :namespace default-ns})
      (mk-client default-kube-config-path)))
   ([kube-config]
    (if (map? kube-config)
-     (let [{:keys [base-url token namespace]} (s/validate KubeClientSpec kube-config)]
-       (s/validate KubeClient {:base-url base-url
-                               :auths     {"BearerToken" (str "Bearer " token)}
-                               :namespace (or namespace default-ns)}))
+     (let [{:keys [base-url token namespace]} (models/validate ::models/kube-client-spec kube-config)]
+       (models/validate ::models/kube-client
+                        {:base-url base-url
+                         :auths     {"BearerToken" (str "Bearer " token)}
+                         :namespace (or namespace default-ns)}))
      (mk-client kube-config token-from-env)))
   ([kube-config token]
    (let [{:keys [clusters contexts current-context]}

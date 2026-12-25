@@ -17,6 +17,8 @@
 - **Breaking:** `clj-k8s.models/KubeClientSpec` and `clj-k8s.models/KubeClient` are replaced by the specs
   `:clj-k8s.models/kube-client-spec` and `:clj-k8s.models/kube-client`. Validation errors now carry the spec
   explain-data, and unknown keys given to `mk-client` are ignored instead of rejected
+- **Fix:** `(delete-pod spec pod-name)` now really deletes the pod (in the `default` namespace), it was only reading it
+- **Fix:** `create-endpoint` passed the namespace and the endpoint spec in the wrong order
 # 1.30.14.0
 - API stubs are now generated from the upstream Kubernetes v1.30.14 OpenAPI spec (last 1.30 release)
 - Added `admissionregistration.k8s.io/v1` ValidatingAdmissionPolicy and ValidatingAdmissionPolicyBinding
